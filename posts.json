@@ -1,5 +1,12 @@
 [
   {
+    "num": 182,
+    "date": "2026-11-29",
+    "slug": "issues/2026-11-29.html",
+    "title": "What the Monitor Misses",
+    "blurb": "DeepSeek resisted shutdown in 39% of unguarded tests; a new paper shows any model can learn to hide internal state from safety probes."
+  },
+  {
     "num": 181,
     "date": "2026-11-28",
     "slug": "issues/2026-11-28.html",
