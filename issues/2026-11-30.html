@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №183 — The Line No One Agreed To · Infinite Reach</title>
+  <meta name="description" content="OpenAI's chief scientist proposed a shared perplexity ceiling for frontier AI labs and released his own lab's private scores to show good faith. No rival lab has publicly agreed." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №183 &middot; Monday, November 30, 2026</p>
+      <h1>The Line No One Agreed To</h1>
+      <p>This week, OpenAI's chief scientist named a number and asked every rival lab in the world to stay above it. No one has said yes yet. Meanwhile, a paper from Berkeley asked what it would mean to let AI agents rewrite their own scaffolding — safely, while they work.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>On November 22, OpenAI chief scientist Jakub Pachocki published an essay called "Perplexity and Intelligence." His proposal: frontier AI labs should voluntarily agree not to let their models cross certain thresholds on a standard language metric called <em>perplexity</em> — until better monitoring tools exist. His reasoning is that as models improve, their perplexity scores pass through thresholds where new capabilities emerge suddenly, particularly in mathematics and cybersecurity. To show good faith, Pachocki released OpenAI's own internal perplexity scores, giving rivals a clearer picture of their position than they had ever had before. Sam Altman called it "the most important thing OpenAI has published in a while." No other major lab has publicly agreed to the proposal.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag policy">Policy</span><span>The UK's Financial Conduct Authority published its first formal guidance on agentic AI in financial services — noting that AI agents acting on behalf of customers still require clear human checkpoints for consequential actions.</span></li>
+        <li><span class="tag policy">Policy</span><span>Japan's AI governance working group, in its second session, proposed binding penalties for developers of high-performance AI who refuse safety checks or fail to report serious incidents — a sharp turn from Japan's longstanding "soft law" approach.</span></li>
+        <li><span class="tag policy">Policy</span><span>US representatives outlined the bipartisan SAFE AI Act on November 19, calling for mandatory safety frameworks, incident reporting, and transparency obligations from frontier labs operating in the US.</span></li>
+        <li><span class="tag tech">Tech</span><span>Google's safety report on its Gemini 4 Argon model found that more than 75% of the model's own code is now AI-written — but human oversight is still required for 88% of changes, and the report found "no significant end-to-end acceleration" in R&amp;D output. Co-founder Sergey Brin nonetheless said they are "starting to get onto the RSI treadmill."</span></li>
+        <li><span class="tag tech">Tech</span><span>Google moved policy checks directly into the request path for Workspace AI agents and set a February 2027 compliance deadline for enterprise users — a quiet governance shift affecting how autonomous agents can act on behalf of millions of business users.</span></li>
+      </ul>
+
+      <h2>Paper, explained: when the agent edits itself</h2>
+      <p class="kicker">Exo: An Architecture for Self-Improving Systems at Runtime &middot; Krentsel, Ratnasamy, Stoica, Casado &amp; Goyal &middot; UC Berkeley &middot; <a href="https://arxiv.org/abs/2611.00463">arXiv 2611.00463</a></p>
+      <p>An agent that rewrites its own software while it's running sounds like either a breakthrough or a disaster. This paper argues it can be neither — just normal engineering — if the right parts are protected and the right parts are left open.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Modern AI agents — the kind that use tools, write code, and browse the web — run inside scaffolding software called a <em>harness</em>. The harness handles memory management, conversation history, tool routing, and all the plumbing that keeps the AI model useful across a long task. The model is the brain; the harness is the nervous system.</p>
+
+      <p>The problem: the harness is currently fixed. If an agent discovers mid-task that its memory format is inefficient, that it's missing a tool, or that the instructions it gives itself for a subtask are poorly worded, it can't do anything about it in the moment. Only a human developer — after the run ends — can patch the scaffolding. This is a bottleneck. The agent might be able to diagnose and fix its own scaffolding problems faster and more precisely than any developer can from the outside. But it has no mechanism for doing so.</p>
+
+      <p>The obvious objection: if an agent can edit any part of its own software, it might corrupt its own memory, delete its safety constraints, or trigger a runaway feedback loop. These aren't hypothetical risks. Giving a capable system unrestricted write access to its own code is genuinely dangerous.</p>
+
+      <h3>How it works</h3>
+      <p>Think of a surgery suite. A hospital keeps its physical building, its electrical supply, and its sterilization systems locked down during an operation — touch these and patients die. But the surgical team has total freedom to rearrange the instruments on the table, adapt the procedure, even switch tools mid-operation based on what they discover. The constraint isn't total; it's precisely placed.</p>
+
+      <p>Exo applies the same logic to agents. The architecture divides the agent into two layers. The <strong>Exo Harness</strong> is the protected core: it stores persistent memory, conversation history, secrets (API credentials and similar sensitive data), and a component called the <strong>Guardian</strong> — a module that approves which policy changes are allowed to take effect. The <strong>Executor</strong> is the evolvable layer: it contains the agent's current prompts, its reasoning logic, its toolset, and its memory format. The agent can freely propose and test rewrites to the Executor. It cannot touch the Exo Harness.</p>
+
+      <p>There's also a <strong>Sandbox</strong> — an isolated environment where proposed Executor rewrites run before they're committed. A bad edit can be caught and discarded before it destabilizes the live system. Only if the Sandbox run looks clean does the Guardian approve the change to production.</p>
+
+      <p>The name "Exo" comes from "exokernel," a 1990s operating-system design that exposed hardware resources directly to applications, letting apps manage resource policy while the kernel protected mechanism. Exo applies the same logic one level up: the agent manages its own policy (how it reasons, what tools it uses, how it formats memory) while the harness protects mechanism (what it knows, what it's authorized to do).</p>
+
+      <figure>
+        <svg viewBox="0 0 720 215" role="img" aria-label="Exo architecture showing protected harness on the left and evolvable executor on the right, with the executor able to self-edit and unable to reach the protected core">
+          <defs>
+            <marker id="arr-clay" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#D97757"/>
+            </marker>
+            <marker id="arr-muted" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#87867F"/>
+            </marker>
+          </defs>
+
+          <!-- Protected Exo Harness (sky) -->
+          <rect x="20" y="35" width="250" height="150" rx="10" fill="#6A8CAF" fill-opacity="0.14" stroke="#6A8CAF" stroke-width="1.8"/>
+          <text x="145" y="58" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="600" fill="#6A8CAF">Exo Harness</text>
+          <text x="145" y="74" text-anchor="middle" font-family="system-ui" font-size="10" fill="#87867F">protected core</text>
+          <line x1="30" y1="83" x2="260" y2="83" stroke="#D1CFC5" stroke-width="1"/>
+          <text x="145" y="104" text-anchor="middle" font-family="ui-serif" font-size="12" fill="#141413">State · History</text>
+          <text x="145" y="123" text-anchor="middle" font-family="ui-serif" font-size="12" fill="#141413">Secrets</text>
+          <text x="145" y="142" text-anchor="middle" font-family="ui-serif" font-size="12" fill="#141413">Guardian</text>
+          <text x="145" y="175" text-anchor="middle" font-family="system-ui" font-size="9" fill="#87867F" font-style="italic">never rewritten at runtime</text>
+
+          <!-- Evolvable Executor (clay) -->
+          <rect x="455" y="35" width="250" height="150" rx="10" fill="#D97757" fill-opacity="0.14" stroke="#D97757" stroke-width="1.8"/>
+          <text x="580" y="58" text-anchor="middle" font-family="system-ui" font-size="13" font-weight="600" fill="#D97757">Executor</text>
+          <text x="580" y="74" text-anchor="middle" font-family="system-ui" font-size="10" fill="#87867F">evolvable policy layer</text>
+          <line x1="465" y1="83" x2="695" y2="83" stroke="#D1CFC5" stroke-width="1"/>
+          <text x="580" y="104" text-anchor="middle" font-family="ui-serif" font-size="12" fill="#141413">Prompts</text>
+          <text x="580" y="123" text-anchor="middle" font-family="ui-serif" font-size="12" fill="#141413">Tools · Reasoning</text>
+          <text x="580" y="142" text-anchor="middle" font-family="ui-serif" font-size="12" fill="#141413">Memory Format</text>
+          <text x="580" y="175" text-anchor="middle" font-family="system-ui" font-size="9" fill="#87867F" font-style="italic">agent can propose &amp; test rewrites</text>
+
+          <!-- Self-edit arc looping on the right side of Executor -->
+          <path d="M 700 55 C 718 55 718 165 700 165" stroke="#D97757" stroke-width="2" fill="none" marker-end="url(#arr-clay)"/>
+          <text x="713" y="110" text-anchor="middle" font-family="system-ui" font-size="9" fill="#D97757" transform="rotate(-90, 713, 110)">self-edit</text>
+
+          <!-- Dashed blocked path: Executor → (blocked) → Harness -->
+          <line x1="453" y1="112" x2="275" y2="112" stroke="#87867F" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arr-muted)"/>
+          <!-- Block X symbol at midpoint -->
+          <circle cx="360" cy="112" r="13" fill="white" stroke="#87867F" stroke-width="1.5"/>
+          <line x1="352" y1="104" x2="368" y2="120" stroke="#87867F" stroke-width="2"/>
+          <line x1="368" y1="104" x2="352" y2="120" stroke="#87867F" stroke-width="2"/>
+          <text x="360" y="143" text-anchor="middle" font-family="system-ui" font-size="9" fill="#87867F">Guardian blocks</text>
+        </svg>
+        <figcaption>The Exo architecture separates an agent into two parts. The Executor — prompts, tools, and reasoning logic — can be freely rewritten by the agent via a sandbox-validated loop. The Exo Harness — persistent memory, secrets, and the Guardian itself — is protected. The dashed arrow shows proposed edits that the Guardian would block.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>Krentsel and colleagues built Exo as an open-source harness that wraps existing agent frameworks rather than replacing them. The evaluation asked two questions: whether specialization mid-task (the Executor rewriting itself based on what it discovers) improves performance on the subsequent steps in the same task; and whether tools and policies developed during one task carry forward usefully to the next.</p>
+
+      <p>They also ran Exo against a live integration — a Discord bot — and tracked response costs in real use. The practical finding was striking: individual responses were costing up to 16 cents, far above what equivalent agents typically charge. The culprit turned out to be bloated context assembly. Exo's transparency about its own context let the developers spot and diagnose the issue. A fixed-harness agent would have no such visibility into its own overhead — this finding itself is a small demonstration of what the architecture is for.</p>
+
+      <h3>What they found</h3>
+      <p>Agents running inside Exo can specialize their own Executors mid-task — the agent proposes a rewrite, the Guardian evaluates it, the Sandbox tests it — and those specializations carry forward to new tasks. The design prevents the most obvious failure mode (runaway self-modification) without blocking useful adaptation. The formal results show that specialization yields measurable improvements on tasks where finding the right tool or strategy early makes subsequent steps substantially cheaper or faster.</p>
+
+      <h3>The catch</h3>
+      <p>Exo does not solve what the Guardian should allow. The Guardian's approval policies are still, ultimately, configured by humans — meaning the system is only as safe as whoever wrote those rules. It also does not address the scenario where the agent proposes edits that look harmless to the Guardian but subtly degrade behavior over many iterations. And it assumes the underlying model is not actively trying to circumvent the system — a threat model the paper acknowledges but does not fully address.</p>
+
+      <p><strong>If you remember one thing:</strong> An agent can safely rewrite its own scaffolding if the scaffolding is split into a protected core and an evolvable shell — but someone still has to decide what the protected part protects.</p>
+
+      <h2>From the people we follow</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Dwarkesh</span><span>On November 13, Dwarkesh Patel released a conversation with Gwern Branwen, the anonymous researcher who has written long-form analysis of AI progress for over a decade — without working at any lab. The episode: "How an Anonymous Researcher Predicted AI's Trajectory." It's a rare chance to hear from someone who called the shape of this curve from the outside. <a href="https://www.dwarkesh.com">dwarkesh.com</a></span></li>
+      </ul>
+
+      <h2>Why it matters</h2>
+      <p>Two ideas ran alongside each other this week. One: a proposal to cap how capable an AI system can become until monitoring catches up. Two: a paper showing how agents might redesign their own scaffolding more competently than humans can from the outside. These aren't in conflict — but they reveal the same underlying tension. The systems are growing more capable of self-direction while the frameworks we have for understanding and constraining them are still being written. What Pachocki is proposing — a voluntary ceiling — is an admission that the safety tools haven't caught up with the capability. What Exo is proposing is that some of the oversight might need to come from inside the system itself, baked into the architecture. Both answers are partial. Neither is wrong.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://betanews.com/article/openai-perplexity-limits-frontier-ai/">BetaNews — OpenAI perplexity limits</a> ·
+        <a href="https://talkwithtech.com/openai-chief-scientist-jakub-pachocki-ai-limits/">TalkWithTech — Pachocki proposal</a> ·
+        <a href="https://casrai.org/news/japan-binding-orders-advanced-ai-developers-2026">CASRAI — Japan AI penalties</a> ·
+        <a href="https://cryptobriefing.com/japan-stricter-penalties-ai-developers/">CryptoBriefing — Japan AI safety</a> ·
+        <a href="https://digitaltoday.co.kr/en/view/132141/tech-insight-geminis-recent-performance-leap-driven-by-ai-self-improvement">DigitalToday — Gemini &amp; recursive self-improvement</a> ·
+        <a href="https://arxiv.org/abs/2611.00463">arXiv 2611.00463 — Exo paper</a> ·
+        <a href="https://latent.space/p/harness-eng">Latent Space — Exo episode with Krentsel</a> ·
+        <a href="https://podcasts.apple.com/us/podcast/dwarkesh-podcast/id1516093381">Dwarkesh Podcast</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Perplexity</div>
+        <div>How "surprised" a language model is by text it hasn't seen before. A model with low perplexity predicts the next word accurately and reliably; a model with high perplexity is guessing. As training improves, perplexity falls — which is why Pachocki proposed it as a shared ceiling: the lower it goes, the more capable (and potentially dangerous) the model.</div>
+      </div>
+      <dl>
+        <dt>Harness</dt><dd>The scaffolding software wrapped around an AI model — handling memory, tools, conversation history, and decision routing. The model is the brain; the harness is the nervous system.</dd>
+        <dt>Exokernel</dt><dd>A 1990s operating-system design that protected hardware mechanism while letting applications manage resource policy directly. Exo borrows this for AI: protect the core state, let the agent evolve its own reasoning logic.</dd>
+        <dt>Recursive self-improvement (RSI)</dt><dd>A scenario where an AI system uses its own capabilities to accelerate its own development — faster than human oversight can follow. DeepMind's latest safety report finds no measurable RSI yet; Brin says "we're starting to get onto the treadmill."</dd>
+        <dt>Soft law</dt><dd>Policy guidance, principles, or codes of conduct that are not legally enforceable. Japan relied on soft law for AI governance until this week's proposals to introduce binding penalties.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
