@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №184 — A Language the Cell Knows · Infinite Reach</title>
+  <meta name="description" content="Google DeepMind released an open biology model that predicts how human cancer cells respond to drugs — on a single desktop GPU. Amazon debuted its first open-weight frontier model at re:Invent, joining the open-weights race with 1.1 trillion parameters free to download." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №184 &middot; Wednesday, December 2, 2026</p>
+      <h1>A Language the Cell Knows</h1>
+      <p>Two open-weight releases yesterday move frontier research closer to anyone with a laptop: a cancer-research model that runs on a single desktop GPU, and Amazon's first publicly available trillion-parameter model, unveiled at a conference in Las Vegas. Neither requires signing a contract or waiting on a waitlist.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Amazon released its first open-weight frontier model, Ergo, yesterday at AWS re:Invent. The model has 1.1 trillion parameters in total but activates only 55 billion of them for each piece of text it processes — a design called mixture-of-experts that keeps it fast while keeping its total knowledge large. Three sets of weights, in different numerical precisions, are on Hugging Face for free download and commercial use (with a revenue cap for large businesses). On Amazon's own cloud it generates more than 400 tokens per second; a turbo mode on a new custom chip reaches 2,200 tokens per second. Amazon says Ergo outperformed every open-weight model it benchmarked internally, though those are Amazon's own evaluations and have not been independently verified. Alongside Ergo, Amazon announced AWS Greenlight, a service that lets companies define and enforce what their AI agents are and are not allowed to do — essentially a policy layer for agentic workflows.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Biology</span><span>Google DeepMind released CellGemma, an open model that predicts how human cells respond to drugs and gene edits. Apache 2.0, runs on one workstation GPU. Full story below.</span></li>
+        <li><span class="tag tech">Small models</span><span>The Allen Institute for AI (Ai2) released Olmicro, five fully open base models from 275 million to 2.7 billion parameters — among the smallest models published at this quality level, useful for running on-device or in constrained environments.</span></li>
+        <li><span class="tag tech">Embeddings</span><span>Mistral released an open multimodal embedding model under Apache 2.0, letting developers build search and retrieval systems that understand both text and images in a single shared space.</span></li>
+        <li><span class="tag policy">California</span><span>Governor Newsom plans an executive order next week to fast-track AI safety legislation, following an 85-page report his administration published in November. Separately, Dario Amodei has publicly called for mandatory risk assessments and a possible 60–90-day waiting period before frontier models are trained.</span></li>
+        <li><span class="tag money">Unconfirmed</span><span>One secondary source reports that Anthropic delayed its next Claude pretraining run by six weeks to prioritize security enhancements. Anthropic has not confirmed this publicly.</span></li>
+      </ul>
+
+      <h2>Paper, explained: a model that reads gene activity like text</h2>
+      <p class="kicker">CellGemma &middot; Google DeepMind &middot; <a href="https://deepmind.google/models/gemma/cellgemma/">deepmind.google</a></p>
+
+      <p>When DeepMind released this model on Tuesday, it came with a striking claim: a lab in London had already used it to identify a drug candidate that could make thyroid cancer cells susceptible to immunotherapy they were previously escaping. The model runs on a single office desktop. That combination — genuine scientific use, free download, one GPU — made it the most interesting release of the week.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Every one of your cells contains roughly 20,000 genes. At any given moment, each gene is either "on" (being read and used) or "off," and the degree to which a gene is active can vary enormously. This state — the full picture of which genes a cell is expressing and how intensely — is called the cell's <em>transcriptome</em>. When you expose a cell to a drug, a gene edit, or an immune signal, the transcriptome changes: some genes get dialled up, some get dialled down, and the whole cell shifts into a new operating state.</p>
+
+      <p>The question that has long occupied pharmaceutical researchers is: given a particular drug and a particular type of cell, which genes will change, and by how much? This is enormously useful to know. If you can predict that a drug will make a cancer cell's immune billboards more visible, you can prioritise that drug for combination therapies. If you can predict that another drug will suppress a protective pathway, you can avoid it. But the space of possible combinations — tens of thousands of drugs times hundreds of clinically relevant cell types — is so large that physically running every experiment would take decades and cost billions. Researchers typically screen the most promising candidates and guess at the rest.</p>
+
+      <h3>How it works</h3>
+      <p>CellGemma's insight is that a gene looks a lot like a word. Consider: a natural-language model learns patterns among words — which words tend to follow which, which co-occur in which contexts. Those patterns encode meaning. A cell's transcriptome also encodes patterns: certain genes tend to move together, certain combinations signal stress or proliferation, certain signatures are consistent across cell types. If you treat genes as a vocabulary, you can apply the same machinery used to understand text to understand cells.</p>
+
+      <p>That is, more or less, what DeepMind did. CellGemma is built on Gemma 4 E4B, the same architecture family that powers DeepMind's openly licensed language models. Instead of a human-language vocabulary, it uses a vocabulary of roughly 20,000 gene tokens — one token per human gene. The model was trained on large datasets of perturbation experiments: "Here is the gene activity profile of this cell before intervention. We added drug X, or knocked out gene Y. Here is the profile that resulted." The model learned to predict the after from the before, over and over, until it internalized the patterns of how cells respond to change.</p>
+
+      <p>The key design choice: CellGemma does not try to predict the entire gene expression profile from scratch, which would be an enormous and noisy target. It predicts only the <em>delta</em> — which genes moved up or down relative to an average baseline response. This is like asking "what changed in this room?" rather than "describe every object in this room." The narrower question is far more tractable, and it is the question that matters most for drug discovery.</p>
+
+      <p>At inference time, you give the model a starting cell state and a perturbation (a drug name, a gene to knock out, an immune signal to introduce), and it predicts which genes will respond and in which direction. No wet lab required for that prediction step.</p>
+
+      <h3>What they actually did</h3>
+      <p>The model has 4.5 billion effective parameters during computation (8 billion total, counting the embeddings that represent each gene). It runs on one workstation GPU — far smaller than typical frontier models. DeepMind tested it against 32 benchmark evaluations covering a range of cell types and perturbation types. CellGemma was the only model tested that beat the population average across all 32. Independent reporting puts its score at 49% of the maximum achievable signal — meaning it captures roughly half of the total gene-response information available — compared to 33% for the next-best baseline. The model was released on Hugging Face under the Apache 2.0 license on December 1, 2026, with access through Google Colab and Google AI Studio.</p>
+
+      <p>Alongside the release, DeepMind described a small validation study: researchers used CellGemma to screen for drugs that could sensitize thyroid cancer cells that resist CAR T-cell immunotherapy. (CAR T is a treatment that reprograms patients' own immune cells to hunt cancer, but some tumours hide from it.) The model predicted which drugs would increase "antigen presentation" — the molecular flags on a cell's surface that allow immune cells to identify it as a target. Lab tests showed roughly a 50% increase in antigen presentation when combining CellGemma's top pick with low-dose interferon.</p>
+
+      <!-- SVG diagram: how CellGemma works, gene-language analogy -->
+      <figure>
+        <svg viewBox="0 0 720 280" role="img" aria-label="Diagram showing CellGemma's input-output flow: a cell profile on the left, a perturbation in the middle, and predicted gene changes on the right">
+          <!-- Background -->
+          <rect width="720" height="280" fill="none"/>
+
+          <!-- Left box: input cell profile -->
+          <rect x="20" y="40" width="180" height="200" rx="8" fill="#F5F3EE" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="110" y="34" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="13" fill="#141413" font-weight="600">Cell before</text>
+          <!-- Gene bars (simulating gene expression) -->
+          <text x="40" y="68" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_A</text>
+          <rect x="100" y="58" width="80" height="10" rx="2" fill="#D97757" opacity="0.9"/>
+          <text x="40" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_B</text>
+          <rect x="100" y="78" width="40" height="10" rx="2" fill="#D97757" opacity="0.5"/>
+          <text x="40" y="108" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_C</text>
+          <rect x="100" y="98" width="65" height="10" rx="2" fill="#D97757" opacity="0.7"/>
+          <text x="40" y="128" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_D</text>
+          <rect x="100" y="118" width="20" height="10" rx="2" fill="#D97757" opacity="0.3"/>
+          <text x="40" y="148" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_E</text>
+          <rect x="100" y="138" width="55" height="10" rx="2" fill="#D97757" opacity="0.6"/>
+          <text x="40" y="168" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_F</text>
+          <rect x="100" y="158" width="75" height="10" rx="2" fill="#D97757" opacity="0.85"/>
+          <text x="110" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">~20,000 gene tokens</text>
+
+          <!-- Middle: drug + model box -->
+          <rect x="250" y="80" width="130" height="60" rx="6" fill="#6A8CAF" opacity="0.15" stroke="#6A8CAF" stroke-width="1.5"/>
+          <text x="315" y="105" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="12" fill="#6A8CAF" font-weight="700">Drug added</text>
+          <text x="315" y="122" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#6A8CAF">(perturbation)</text>
+
+          <rect x="258" y="168" width="114" height="50" rx="6" fill="#788C5D" opacity="0.15" stroke="#788C5D" stroke-width="1.5"/>
+          <text x="315" y="189" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="12" fill="#788C5D" font-weight="700">CellGemma</text>
+          <text x="315" y="206" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#788C5D">predicts delta</text>
+
+          <!-- Arrows left → middle → right -->
+          <line x1="200" y1="140" x2="248" y2="140" stroke="#D1CFC5" stroke-width="2"/>
+          <polygon points="248,135 258,140 248,145" fill="#D1CFC5"/>
+          <line x1="258" y1="193" x2="200" y2="160" stroke="none"/>
+          <line x1="372" y1="193" x2="460" y2="145" stroke="#D1CFC5" stroke-width="2"/>
+          <polygon points="456,140 466,145 456,150" fill="#D1CFC5"/>
+
+          <!-- Right box: predicted changes -->
+          <rect x="466" y="40" width="234" height="200" rx="8" fill="#F5F3EE" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="583" y="34" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="13" fill="#141413" font-weight="600">Predicted changes</text>
+          <text x="486" y="68" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_A</text>
+          <rect x="546" y="58" width="80" height="10" rx="2" fill="#D97757" opacity="0.9"/>
+          <text x="486" y="68" font-family="system-ui, sans-serif" font-size="10" fill="#87867F"/>
+          <text x="630" y="68" font-family="system-ui, sans-serif" font-size="10" fill="#D97757">▲ same</text>
+          <text x="486" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_B</text>
+          <rect x="546" y="78" width="90" height="10" rx="2" fill="#788C5D" opacity="0.7"/>
+          <text x="640" y="88" font-family="system-ui, sans-serif" font-size="10" fill="#788C5D">▲ up</text>
+          <text x="486" y="108" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_C</text>
+          <rect x="546" y="98" width="30" height="10" rx="2" fill="#D97757" opacity="0.3"/>
+          <text x="580" y="108" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">▼ down</text>
+          <text x="486" y="128" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_D</text>
+          <rect x="546" y="118" width="20" height="10" rx="2" fill="#D97757" opacity="0.3"/>
+          <text x="570" y="128" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">▼ down</text>
+          <text x="486" y="148" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_E</text>
+          <rect x="546" y="138" width="85" height="10" rx="2" fill="#788C5D" opacity="0.75"/>
+          <text x="635" y="148" font-family="system-ui, sans-serif" font-size="10" fill="#788C5D">▲ up</text>
+          <text x="486" y="168" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">GENE_F</text>
+          <rect x="546" y="158" width="75" height="10" rx="2" fill="#D97757" opacity="0.85"/>
+          <text x="625" y="168" font-family="system-ui, sans-serif" font-size="10" fill="#D97757">▲ same</text>
+          <text x="583" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#87867F">only delta predicted, not full profile</text>
+        </svg>
+        <figcaption>CellGemma takes a cell's gene-activity profile and a perturbation (a drug, a gene edit) as input, then predicts which of the ~20,000 gene tokens will shift up or down. It predicts the change, not the whole state — a narrower, more tractable target.</figcaption>
+      </figure>
+
+      <h3>What they found</h3>
+      <p>Across all 32 benchmark evaluations, CellGemma was the only model tested that beat the population average on every one — a threshold that many existing tools fail on at least some cell types or perturbation types. The cancer-research validation, though early, is the kind of downstream result that matters most: the model flagged a compound worth testing, and the lab confirmed the effect. That loop — predict, test, confirm — is the first unit of real scientific use.</p>
+
+      <p>The failure modes are worth naming. The model struggles on rare cell types that were underrepresented in its training data. Its predictions are noisiest for drugs that work through highly cell-type-specific mechanisms — cases where average population behaviour is a poor guide. And the benchmark figure "49% of achievable signal" means that roughly half of the total gene-response information is not captured; biology is complicated enough that no current model gets close to full predictive accuracy.</p>
+
+      <h3>The catch</h3>
+      <p>Everything demonstrated so far is in cell cultures — cells in a dish, not tissue, not a living organism. The gap from "this drug increases antigen presentation in cancer cells in a flask" to "this drug works in a patient" is wide and riddled with failures in the history of oncology. CellGemma is a tool for earlier, faster screening; it doesn't replace animal trials, clinical trials, or the enormous complexity of a whole body. The model also uses a specialised prompt format rather than natural language — using it requires some bioinformatics knowledge, so it isn't a point-and-click tool for non-specialists yet.</p>
+
+      <p><strong>If you remember one thing:</strong> A model that speaks the language of human cells — treating each gene as a word and predicting what a drug will "say" to them — just became as easy to download as a word processor, and runs on a single desktop.</p>
+
+      <h2>Why it matters</h2>
+      <p>The same mathematical idea — a large vocabulary, an attention mechanism, training on enormous amounts of "text" — has now been applied to protein structure, gene expression, DNA variants, and cell drug responses. The frontier of biology research is not waiting for new biology theory; it is being pushed by people pointing existing machine-learning architecture at new vocabularies. What changed this week is not the architecture, which is familiar, but the accessibility: a model at this level of biological performance is now on Hugging Face, downloadable by any university lab, runnable on hardware most research institutions already own. The limiting factor shifts from compute to expertise. That shift is worth watching — it means the people most likely to do interesting things with CellGemma are biologists who have never trained an AI model, and they will find out what it can and cannot do in ways its creators haven't anticipated.</p>
+
+      <p>On the Amazon side, Ergo's debut changes the competitive landscape of open weights. Until now, the serious open-weight models came from Meta, Mistral, and a handful of Chinese labs. Amazon's entry — with its cloud distribution advantage and commercial-friendly licence — means the open ecosystem has another large supplier, and developers now have more credible options for self-hosting at frontier capability.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://deepmind.google/models/gemma/cellgemma/">Google DeepMind — CellGemma</a> ·
+        <a href="https://huggingface.co/google/cellgemma-e4b">CellGemma model card, Hugging Face</a> ·
+        <a href="https://www.androidheadlines.com/2026/12/google-deepmind-cellgemma-ai-cancer-research.html">Android Headlines — CellGemma cancer research</a> ·
+        <a href="https://alphasignal.ai/model/google-deepmind-s-cellgemma-predicts-drug-effects-on-genes-with-one-gpu">AlphaSignal — CellGemma</a> ·
+        <a href="https://www.cnbc.com/2026/12/01/aws-ergo-open-weight-ai-model.html">CNBC — Amazon Ergo</a> ·
+        <a href="https://www.geekwire.com/2026/amazon-shifts-ai-strategy-with-new-open-weights-ergo-model-and-faster-trainium3sr-system/">GeekWire — Ergo and Trainium3SR</a> ·
+        <a href="https://www.analyticsinsight.net/news/amazon-launches-ergo-a-11-trillion-parameter-open-weight-ai-model">Analytics Insight — Ergo parameters</a> ·
+        <a href="https://dev.to/magnus_ferm/dev-news-digest-2-dec-2026-0600-52n7">DEV Community digest, Dec 2, 2026</a> ·
+        <a href="https://calmatters.org/politics/2026/12/newsom-plans-executive-order-to-fast-track-ai-safety-laws-before-they-pass/">CalMatters — Newsom AI executive order</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Perturbation</div>
+        <div>In biology, deliberately disturbing a system — a cell, a gene, a tissue — to see what changes. Like flicking a gear in a clock to find out which other gears move. CellGemma was trained entirely on the results of such deliberate disturbances.</div>
+      </div>
+      <dl>
+        <dt>Gene expression</dt><dd>How actively a gene is "turned on" in a cell at a given moment, measured by how much of its protein-making instructions are being read. A cell can have all 20,000 genes in its DNA but express only a few hundred at high levels at any one time.</dd>
+        <dt>Transcriptome</dt><dd>The full snapshot of which genes a cell is currently expressing, and at what levels. If the genome is a library, the transcriptome is the list of books currently open on every desk.</dd>
+        <dt>Open weights</dt><dd>A model whose trained numerical parameters are freely downloadable, so anyone can run or fine-tune it without going through the original lab's API. The "weights" are what the model learned — you get the finished brain, not the lesson plan that made it.</dd>
+        <dt>Mixture of Experts (MoE)</dt><dd>An architecture where only a fraction of a model's total "neurons" activate for each input (Ergo: 55B active of 1.1T total). Like a large firm where only the relevant specialist answers each question — most of the staff sit idle on any given call, keeping costs low.</dd>
+        <dt>CAR T-cell therapy</dt><dd>A cancer treatment where doctors extract a patient's own immune cells, reprogram them in the lab to recognise the specific cancer, and infuse them back. Some tumours hide from these reprogrammed cells; CellGemma's first validation looked for drugs that force those tumours back into visibility.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>

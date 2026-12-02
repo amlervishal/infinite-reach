@@ -1,5 +1,12 @@
 [
   {
+    "num": 184,
+    "date": "2026-12-02",
+    "slug": "issues/2026-12-02.html",
+    "title": "A Language the Cell Knows",
+    "blurb": "Google DeepMind released an open biology model that predicts how human cancer cells respond to drugs — on a single desktop GPU. Amazon debuted its first open-weight frontier model at re:Invent, joining the open-weights race with 1.1 trillion parameters free to download."
+  },
+  {
     "num": 183,
     "date": "2026-11-30",
     "slug": "issues/2026-11-30.html",
