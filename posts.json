@@ -1,5 +1,12 @@
 [
   {
+    "num": 185,
+    "date": "2026-12-03",
+    "slug": "issues/2026-12-03.html",
+    "title": "The Illegible Thought",
+    "blurb": "Anthropic paused its next frontier model's pre-training this week, shifted over a hundred staff to safety work, and proposed binding legislation — all in the same week a NeurIPS paper tested whether models can already hide their real reasoning inside their visible chain of thought."
+  },
+  {
     "num": 184,
     "date": "2026-12-02",
     "slug": "issues/2026-12-02.html",
