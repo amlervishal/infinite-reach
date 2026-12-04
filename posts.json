@@ -1,5 +1,12 @@
 [
   {
+    "num": 186,
+    "date": "2026-12-04",
+    "slug": "issues/2026-12-04.html",
+    "title": "The Distance to True",
+    "blurb": "Amazon released Ergo, its first open-weight frontier model, at re:Invent — a trillion-parameter answer to Chinese open models; and a NeurIPS Oral paper from MIT shows image generators can reach truth in a single step if training, not inference, does the journey."
+  },
+  {
     "num": 185,
     "date": "2026-12-03",
     "slug": "issues/2026-12-03.html",

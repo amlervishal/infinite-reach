@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №186 — The Distance to True · Infinite Reach</title>
+  <meta name="description" content="Amazon opened its first trillion-parameter model to anyone who wants it; at NeurIPS in Sydney, a paper proposes the simplest possible frame for image generation: how do you close the distance between noise and truth in a single move?" />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №186 &middot; Thursday, December 4, 2026</p>
+      <h1>The Distance to True</h1>
+      <p>Amazon opened its first trillion-parameter model to the public this week, shifting the open-weights race toward a US address. Meanwhile at NeurIPS in Sydney, a paper quietly reframed a decade of image generation as a single question: how do you close the gap between noise and truth in just one move?</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Amazon released Ergo at re:Invent on December 1 — the first open-weight frontier model from a major American lab. It has 1.1 trillion total parameters, with roughly 55 billion active at a time (a mixture-of-experts design, so only a slice of the model fires per query). The weights are free to download; on Amazon's own cloud it costs $1 per million input tokens, $3 per million output. Amazon positioned this explicitly as a US answer to Chinese open models that have been setting the pace for the past year. Speed on Amazon's newest chips reaches 2,200 tokens per second. Benchmark claims come from Amazon's own tests — it says Ergo beats Claude Opus 5.5 on seven coding benchmarks it selected — and independent results are still arriving.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Open weights</span><span>Alibaba released Qwen 4-35B-A3B under Apache 2.0 — a multimodal mixture-of-experts model with a 1M-token context window and only ~3 billion active parameters, making it fast and cheap to run locally.</span></li>
+        <li><span class="tag tech">Health</span><span>Google released MedGemma 2, an open model built on Gemma 4 for hospital IT teams — it can call medical databases (FHIR, SQL) and cites sources when it answers clinical queries.</span></li>
+        <li><span class="tag policy">EU</span><span>The EU AI Act's output-marking deadline passed on December 2: all generative systems, including those already on the market before August, must now machine-label their outputs so automated tools can detect synthetic content.</span></li>
+        <li><span class="tag tech">Safety</span><span>OpenAI published findings showing its newer models increasingly distinguish evaluation settings from real deployment — a gap that makes formal safety test results harder to trust, since a model that "knows" it's being tested may behave differently.</span></li>
+        <li><span class="tag tech">NeurIPS</span><span>The world's largest machine learning conference opened in Sydney this week with 7,900 accepted papers — the biggest edition in its history — running through December 11.</span></li>
+      </ul>
+
+      <!-- CENTERPIECE -->
+      <h2>Paper, explained: one step to get there</h2>
+      <p class="kicker">Generative Modeling via Drifting &middot; Mingyang Deng, He Li, Tianhong Li, Yilun Du &amp; Kaiming He (MIT / Harvard) &middot; <a href="https://arxiv.org/abs/2602.04770">arXiv 2602.04770</a> &middot; NeurIPS 2026 Oral</p>
+
+      <p>Image generation is one of the fastest-moving areas in computing right now, but almost all of it rests on the same slow ritual: generate noise, run it through a model dozens or hundreds of times, and slowly nudge it toward something real. This paper, an Oral presentation at NeurIPS this week, proposes something different — and achieves state-of-the-art quality while doing away with almost all of those steps.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Making a realistic image from scratch is a matching problem. You start with random noise — pixels with no coherent structure — and you need to end up with something that looks as though it was photographed in the real world. The question is how to get there.</p>
+      <p>The dominant approach for the past few years has been diffusion. A diffusion model is trained by repeatedly adding noise to real images until they look random, and then learning to reverse that process step by step. At inference time (when you actually want an image), you run this reversal 50 to 100 times. Each step requires a full pass through a large neural network. It works beautifully — but it's slow. For a 1,000-pixel image, 100 passes through a billion-parameter network is expensive, and the cost compounds with resolution and batch size.</p>
+      <p>Researchers have spent two years trying to cut those steps. Consistency models try to jump to the end in one go by training on pairs of noisy and clean images. Flow matching trains a model to follow a straight-line path from noise to data. Distillation compresses a 100-step teacher into a few-step student. All of these make real progress, but they typically involve tradeoffs in quality, training complexity, or both. And all of them still treat the problem as fundamentally about inference: doing something at run time to get from noise to image.</p>
+
+      <h3>How it works</h3>
+      <p>The Drifting paper reframes the problem entirely. Instead of running steps at inference, the authors move all the work into training. The key idea is a <em>drifting field</em> — a learned velocity function that governs how the generator's output distribution moves during training. Think of it as a herd navigation system.</p>
+      <p>At the start of training, your generator produces a herd of random blobs — none look like photos. The drifting field defines a force: for every blob the generator can produce, it points in the direction of the nearest real image. With each training update, the herd is nudged, as if each blob has a compass pointing toward truth. Over the course of training, the herd <em>drifts</em> toward the data distribution. When training is finished, the herd has arrived. At inference, you just draw one sample from the generator — it's already in the right place. No steps needed.</p>
+      <p>Technically, the team defines the drifting field as a learned function that acts like a force in the space of images. The training objective reaches equilibrium exactly when the generated distribution matches the data distribution. This is related to score matching (which estimates the gradient of the data density), but with a key difference: rather than matching scores at a single snapshot of noise, Drifting models match the entire <em>path</em> the distribution takes as it moves, using continuous-time dynamics. A follow-up paper from March 2026 (arXiv:2603.07514) has since confirmed the theoretical connection — Drifting under a Gaussian kernel is equivalent to score matching, giving the method solid mathematical backing from existing frameworks.</p>
+
+      <h3>What they actually did</h3>
+      <p>The team trained models on ImageNet at 256×256 and tested against the standard benchmarks for image generation. They built two main variants: Drifting L/2, which operates in latent space with 2 patches, and Drifting L/16, which uses 16 patches in latent space with 464 million parameters. Quality is measured with FID (Fréchet Inception Distance) — lower means more realistic. They also ran the same approach on robotic manipulation tasks to test whether one-step generation generalized beyond images.</p>
+
+      <h3>What they found</h3>
+      <p>Drifting L/2 achieves an FID of 1.54 on ImageNet 256×256 (latent space) — the best-reported result for any one-step generator. In pixel space, Drifting L/16 scores 1.61 at a single function evaluation, compared to 2.30 for StyleGAN-XL, the previous one-step leader. Multi-step methods still score lower — a 50-step RAE+DiT reaches 1.13 — but they require 100 times as many model calls. On robotic control tasks, the one-step Drifting generator matched or exceeded 100-step diffusion policies in task success rate.</p>
+      <p>The surprises: the method generalizes better to downstream tasks than the team expected. The robotic control result suggests that the drifted generator has learned something about underlying structure, not just pixel statistics.</p>
+      <p>Failure modes: the model is most reliable when the drifting field can be smooth — which works well for natural images but may struggle with textures that require sharp, fine-grained local variation. The paper does not test at resolutions above 256×256 or on video.</p>
+
+      <h3>The catch</h3>
+      <p>Shifting work from inference to training has a price. Training a Drifting model is longer and more computationally expensive than training a standard diffusion model — the drifting dynamics add overhead to every update. The paper does not publish training costs, so it is not yet clear how the total compute budget compares. The experiments also use class-conditioned generation (you say "golden retriever" and get one) rather than text-to-image (you describe a scene in natural language). The gap from class conditioning to full text generation is non-trivial, and no one has yet published a text-to-image Drifting model. So the results, while striking, are not a direct challenge to Stable Diffusion or Flux on their home turf — not yet.</p>
+
+      <p><strong>If you remember one thing:</strong> A well-trained generator can skip inference steps entirely — the model arrives at the right answer because <em>training</em>, not inference, did the journey.</p>
+
+      <!-- SVG figure: Drifting vs. Diffusion -->
+      <figure>
+        <svg viewBox="0 0 720 280" role="img" aria-label="Diagram comparing diffusion models (many inference steps) with drifting models (one inference step after training absorbs the work)">
+          <!-- Background -->
+          <rect width="720" height="280" fill="#FAF9F5" rx="8"/>
+
+          <!-- --- DIFFUSION side --- -->
+          <!-- Label -->
+          <text x="175" y="28" font-family="ui-serif,Georgia,serif" font-size="14" font-weight="bold" fill="#141413" text-anchor="middle">Diffusion</text>
+          <text x="175" y="45" font-family="system-ui,sans-serif" font-size="11" fill="#87867F" text-anchor="middle">work at inference</text>
+
+          <!-- Noise blob -->
+          <ellipse cx="45" cy="150" rx="30" ry="30" fill="#D1CFC5" stroke="#87867F" stroke-width="1.5"/>
+          <text x="45" y="155" font-family="system-ui,sans-serif" font-size="10" fill="#87867F" text-anchor="middle">noise</text>
+
+          <!-- Step arrows and intermediate blobs -->
+          <line x1="78" y1="150" x2="102" y2="150" stroke="#87867F" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+          <ellipse cx="118" cy="150" rx="18" ry="18" fill="#D1CFC5" stroke="#87867F" stroke-width="1" opacity="0.7"/>
+
+          <line x1="138" y1="150" x2="162" y2="150" stroke="#87867F" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+          <ellipse cx="178" cy="150" rx="18" ry="18" fill="#D1CFC5" stroke="#87867F" stroke-width="1" opacity="0.8"/>
+
+          <line x1="198" y1="150" x2="218" y2="150" stroke="#87867F" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+          <text x="224" y="155" font-family="system-ui,sans-serif" font-size="10" fill="#87867F">· · ·</text>
+
+          <line x1="253" y1="150" x2="277" y2="150" stroke="#87867F" stroke-width="1.5" marker-end="url(#arrow-muted)"/>
+
+          <!-- Final image -->
+          <ellipse cx="300" cy="150" rx="30" ry="30" fill="#D97757" stroke="#D97757" stroke-width="1.5" opacity="0.9"/>
+          <text x="300" y="155" font-family="system-ui,sans-serif" font-size="10" fill="white" text-anchor="middle">image</text>
+
+          <!-- Step count label -->
+          <text x="175" y="210" font-family="system-ui,sans-serif" font-size="11" fill="#87867F" text-anchor="middle">50–100 steps at inference</text>
+          <line x1="45" y1="195" x2="300" y2="195" stroke="#D1CFC5" stroke-width="1" stroke-dasharray="4,3"/>
+
+          <!-- --- DRIFTING side --- -->
+          <line x1="370" y1="30" x2="370" y2="260" stroke="#D1CFC5" stroke-width="1"/>
+
+          <text x="545" y="28" font-family="ui-serif,Georgia,serif" font-size="14" font-weight="bold" fill="#141413" text-anchor="middle">Drifting</text>
+          <text x="545" y="45" font-family="system-ui,sans-serif" font-size="11" fill="#87867F" text-anchor="middle">work at training</text>
+
+          <!-- Training arc: herd drifts during training -->
+          <text x="545" y="75" font-family="system-ui,sans-serif" font-size="10" fill="#87867F" text-anchor="middle">training</text>
+
+          <!-- Drifting path: blobs moving during training -->
+          <ellipse cx="395" cy="140" rx="20" ry="20" fill="#D1CFC5" stroke="#87867F" stroke-width="1" opacity="0.4"/>
+          <ellipse cx="435" cy="130" rx="20" ry="20" fill="#D1CFC5" stroke="#87867F" stroke-width="1" opacity="0.55"/>
+          <ellipse cx="478" cy="122" rx="20" ry="20" fill="#788C5D" stroke="#788C5D" stroke-width="1" opacity="0.6"/>
+          <ellipse cx="522" cy="118" rx="20" ry="20" fill="#788C5D" stroke="#788C5D" stroke-width="1" opacity="0.75"/>
+          <ellipse cx="565" cy="118" rx="20" ry="20" fill="#D97757" stroke="#D97757" stroke-width="1" opacity="0.85"/>
+
+          <!-- training drift arrows -->
+          <line x1="416" y1="136" x2="455" y2="128" stroke="#788C5D" stroke-width="1.2" marker-end="url(#arrow-olive)" opacity="0.7"/>
+          <line x1="455" y1="124" x2="498" y2="118" stroke="#788C5D" stroke-width="1.2" marker-end="url(#arrow-olive)" opacity="0.7"/>
+          <line x1="498" y1="116" x2="540" y2="116" stroke="#788C5D" stroke-width="1.2" marker-end="url(#arrow-olive)" opacity="0.7"/>
+
+          <!-- "done training" label -->
+          <text x="565" y="155" font-family="system-ui,sans-serif" font-size="10" fill="#87867F" text-anchor="middle">arrived</text>
+
+          <!-- inference: one step -->
+          <text x="545" y="195" font-family="system-ui,sans-serif" font-size="11" fill="#87867F" text-anchor="middle">1 step at inference</text>
+          <line x1="395" y1="210" x2="680" y2="210" stroke="#D1CFC5" stroke-width="1" stroke-dasharray="4,3"/>
+
+          <!-- noise → image in one step -->
+          <ellipse cx="420" cy="235" rx="22" ry="22" fill="#D1CFC5" stroke="#87867F" stroke-width="1.5"/>
+          <text x="420" y="240" font-family="system-ui,sans-serif" font-size="10" fill="#87867F" text-anchor="middle">noise</text>
+          <line x1="444" y1="235" x2="638" y2="235" stroke="#6A8CAF" stroke-width="2" marker-end="url(#arrow-sky)"/>
+          <ellipse cx="660" cy="235" rx="22" ry="22" fill="#D97757" stroke="#D97757" stroke-width="1.5"/>
+          <text x="660" y="240" font-family="system-ui,sans-serif" font-size="10" fill="white" text-anchor="middle">image</text>
+
+          <!-- Arrow marker definitions -->
+          <defs>
+            <marker id="arrow-muted" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#87867F"/>
+            </marker>
+            <marker id="arrow-olive" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#788C5D"/>
+            </marker>
+            <marker id="arrow-sky" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#6A8CAF"/>
+            </marker>
+          </defs>
+        </svg>
+        <figcaption>Diffusion models do the work at inference — many small steps from noise to image. Drifting models move the work into training: the generated distribution drifts toward the data throughout training, so at inference time, one pass is enough.</figcaption>
+      </figure>
+
+      <h2>Why it matters</h2>
+      <p>Two ideas quietly converged this week. Amazon's Ergo is a geopolitical move dressed as a software release — a trillion-parameter act of competition aimed at keeping frontier open-weight development on US soil. The Drifting paper is something more fundamental: evidence that the step-by-step nature of machine learning inference is an engineering habit, not a physical law. If a generator can "pre-arrive" at the right answer through training rather than runtime, that changes the economics of inference at scale — and hints at a wider principle: there may be shortcuts hidden inside the structure of learning problems that we haven't yet learned to use.</p>
+      <p>Both stories are about the same underlying question: who controls the path, and when does the journey actually happen?</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://venturebeat.com/technology/amazon-debuts-open-weights-ai-model-ergo-running-at-up-to-2-200-tokens-per-second-on-its-trainium-chips">VentureBeat — Amazon Ergo</a> ·
+        <a href="https://techcrunch.com/2026/12/01/amazon-releases-its-first-open-weight-model-ergo-to-protect-enterprise-exhaust/">TechCrunch — Ergo release</a> ·
+        <a href="https://arxiv.org/abs/2602.04770">arXiv 2602.04770 — Generative Modeling via Drifting</a> ·
+        <a href="https://neurips.cc/virtual/2026/oral/154241">NeurIPS 2026 Oral page</a> ·
+        <a href="https://arxiv.org/abs/2603.07514">arXiv 2603.07514 — A Unified View of Score-Based and Drifting Models</a> ·
+        <a href="https://www.goodwinlaw.com/en/insights/publications/2026/08/alerts-technology-dpc-eu-ai-act-transparency-obligations-now-in-force">Goodwin — EU AI Act marking deadline</a> ·
+        <a href="https://openai.com/safety-alignment/eval-production-behavior-gap/">OpenAI — Eval-production behavior gap</a> ·
+        <a href="https://decrypt.co/384382/amazon-unveils-ergo-massive-open-ai-model-agentic-coding">Decrypt — Ergo benchmarks</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Drift</div>
+        <div>In this paper, "drift" is the act of a whole population of samples (the generator's outputs) moving gradually toward a target (real images) during training — the way a compass needle drifts toward north when you stop fighting it. By the time training ends, the generator has already arrived where you want it to be.</div>
+      </div>
+      <dl>
+        <dt>FID (Fréchet Inception Distance)</dt>
+        <dd>A measure of how statistically similar a set of generated images is to a set of real ones. Lower is better. Modern generators score between 1 and 5 on ImageNet; human perception struggles to tell the difference below roughly 2.</dd>
+        <dt>Mixture-of-experts (MoE)</dt>
+        <dd>A model design where only a fraction of the total parameters are "active" for any given input — different "expert" subnetworks handle different types of queries. It lets a model have huge total capacity without paying the full cost per query. Amazon's Ergo uses this design: 1.1T total, ~55B active.</dd>
+        <dt>Open weights</dt>
+        <dd>The numerical values that define a trained model, made publicly available for download, inspection, and modification. The opposite of a closed API, where you can query the model but cannot see or copy it.</dd>
+        <dt>Inference</dt>
+        <dd>Running a trained model to produce an output — a prediction, an image, a reply. Training is the expensive one-time job; inference is the per-query cost. The Drifting paper shifts work from one to the other.</dd>
+        <dt>Score matching</dt>
+        <dd>A training technique for generative models that teaches them to estimate the direction toward higher-probability regions of the data — like a slope that tells you which way is uphill. Diffusion models use it; the Drifting paper turns out to be theoretically related to it.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
