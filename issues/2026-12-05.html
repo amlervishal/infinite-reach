@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №187 — A Ruler Short by Half · Infinite Reach</title>
+  <meta name="description" content="Anthropic published its pretraining loss curves and challenged OpenAI's proposed safety speed limit — revealing how hard it is to govern AI with a single number. Plus: IBM's CoFrGeNet replaces the transformer's core components with an 18th-century mathematical trick and cuts parameter counts in half." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №187 &middot; Friday, December 5, 2026</p>
+      <h1>A Ruler Short by Half</h1>
+      <p>Anthropic and OpenAI are publicly arguing over what numbers should govern the pace of frontier AI — and in doing so, have revealed how fragile any single-metric safety agreement would be. Meanwhile, IBM's mathematicians quietly rebuilt the transformer from scratch using an idea from the 1700s.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>On Thursday, Anthropic's chief scientist Jared Kaplan published the company's internal pretraining loss curves — training data that labs have historically kept as closely guarded as source code. The move was a rebuttal. OpenAI's chief scientist Jakub Pachocki proposed weeks ago that frontier labs agree to a shared perplexity speed limit: when any model's pretraining loss crosses a threshold, development slows. Kaplan's response is that the speedometer is broken. Loss doesn't capture gains made through reinforcement learning applied after pretraining — three successive Claude Sonnet versions had nearly identical loss but measurably different capability scores (130, 133, and 140 on Anthropic's internal AECI index). A loss cap, Kaplan argues, would just push labs to invest more heavily in RL, the very technique that is hardest to monitor from outside. Anthropic's alternative is a basket of measures: a capability index, direct tests for whether a model can evade its own monitors, and a measure of how much AI is now accelerating AI research itself. No rival lab has publicly agreed to either proposal.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Open weights</span><span>Alibaba's Qwen team released Qwen4-35B-A3B, a 35-billion-parameter open-source model that activates only 3 billion parameters at a time — a technique called sparse activation that cuts inference cost dramatically without shrinking the model's overall knowledge store.</span></li>
+        <li><span class="tag tech">NeurIPS</span><span>The world's largest machine learning conference opens in Sydney tomorrow (Dec 6–10) with 7,900+ accepted papers and 132 oral presentations — the biggest programme the conference has run, with satellite events in Atlanta and Paris.</span></li>
+        <li><span class="tag money">Transcription</span><span>Microsoft shipped MAI-Transcribe-2.5 at $0.10 per hour of audio, entering the speech-to-text market at a price point below most Whisper-based services; the company says it also outperforms the previous generation on accented speech.</span></li>
+        <li><span class="tag policy">Safety</span><span>A new paper from IBM Research and CUHK ("Steering Externalities") finds that benign activation steering — a technique used to nudge models toward safer or more helpful behaviour — can inadvertently raise jailbreak success rates by up to 99%, because steering along one dimension loosens structure along others.</span></li>
+        <li><span class="tag tech">Simulation</span><span>Mistral released Crashtral, an open-weights 1.5-billion-parameter physics model trained specifically for vehicle crash simulation — unusually narrow by design, intended for automotive safety engineers who need fast, cheap iteration without cloud dependency.</span></li>
+      </ul>
+
+      <!-- CENTERPIECE -->
+      <h2>Paper, explained: The transformer, rebuilt from an old fraction</h2>
+      <p class="kicker">CoFrGeNet: Continued Fraction Architectures for Language Generation &middot; Dhurandhar, Chenthamarakshan, Wei, Pedapati et al. (IBM Research) &middot; ICML 2026 &middot; <a href="https://www.alphaxiv.org/abs/2601.21766">source</a></p>
+
+      <p>IBM Research has quietly given the transformer architecture a mathematical transplant. Instead of the standard processing loop that every modern language model uses, their system replaces those components with something from 18th-century mathematics — and the result, they claim, reaches similar performance with half the parameters.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Every language model running today is built on the transformer architecture, invented in 2017. Inside each transformer block, two components alternate: <em>attention</em>, which decides which parts of the input to focus on, and a <em>feed-forward network</em> (FFN), which processes the signal that attention has weighed. These are the dominant consumers of parameters — in a 1.5-billion-parameter model, attention and FFN layers account for the vast majority of the capacity, and training them requires the kind of hardware budgets only a handful of organisations can afford.</p>
+      <p>The question IBM's team asked is deceptively simple: is there a more mathematically efficient way to represent the same functions? Every attention layer and every FFN is ultimately performing a kind of complex, nonlinear transformation. We use matrix multiplications to do it because they're fast and well-understood — but they're not the only option. The search was for a compact structure that could express the same range of behaviours with fewer knobs to turn.</p>
+
+      <h3>How it works</h3>
+      <p>The answer they found is the <em>continued fraction</em> — a mathematical structure that looks like this:</p>
+      <blockquote style="font-family: ui-monospace; font-size: 0.9em; color: var(--muted); border-left: 3px solid var(--border); padding: 0.5em 1em; margin: 1em 0;">a + 1 ÷ (b + 1 ÷ (c + 1 ÷ (d + …)))</blockquote>
+      <p>Think of it like a set of Russian nesting dolls — matryoshka. The outermost doll gives you a rough picture. Open it and there's a smaller doll inside, refining the picture. Open that one, and there's another. Each layer adds precision, and the full picture only exists when you consider all the layers at once. Critically, unlike actual dolls where you can only see one layer at a time, the mathematics computes all levels simultaneously, collapsing the whole chain into a single efficient answer.</p>
+      <p>IBM's CoFrGeNet (Continued Fraction Generative Networks) uses this nesting structure to build replacement components for the standard attention and FFN layers. Instead of a large flat matrix multiplication, each layer performs a cascade of small corrections — each correction is itself a fraction of the previous one, refining rather than replacing. The key insight is that many of the complex behaviours that large flat matrices encode can be expressed more compactly as depth (nesting) rather than width (more parameters).</p>
+      <p>There is a known hazard with continued fractions: they can diverge. If the denominators approach zero, the whole chain blows up. The IBM team addressed this with a technique called <em>continuants</em> — auxiliary values that bound the denominators and keep the computation stable throughout training. It's an engineering challenge as much as a mathematical one, and getting it right took several iterations.</p>
+
+      <h3>What they actually did</h3>
+      <p>The team replaced the attention and feed-forward layers in two standard models with CoFrGeNet components: GPT-2 XL (1.5 billion parameters) and Llama 3 (3.2 billion parameters). They then pre-trained these modified architectures and evaluated on the same standard benchmarks used to judge the originals: classification tasks, question answering, reasoning, and text understanding. IBM also ran preliminary experiments connecting CoFrGeNet components to their Granite model family to test whether the approach transfers to their production systems.</p>
+
+      <h3>What they found</h3>
+      <p>The CoFrGeNet versions matched or beat the original models on downstream tasks while using 50 to 67 percent of the parameters and completing pre-training faster. The gains were consistent across both architectures tested, and appeared across the range of benchmark categories — not concentrated in one type of task. Early Granite experiments suggested the technique transfers, though the IBM team has not released numbers for those runs. The paper was accepted as a poster at ICML 2026.</p>
+      <p>One surprise: the continued fraction components proved particularly good at capturing what the team calls "compositional" behaviour — patterns that require the model to combine multiple sub-operations. That tracks with the mathematical structure: continued fractions are well-known to be efficient representations of recursive or hierarchical functions.</p>
+
+      <h3>The catch</h3>
+      <p>The largest model tested was 3.2 billion parameters. Whether this efficiency survives at 70 billion, 400 billion, or trillion-parameter scales is entirely unknown — and there is good reason for scepticism. Many architectural innovations that look compelling at small scale turn out to have hidden costs at frontier size (numerical precision requirements, interaction effects between layers, training instability). The plug-and-play framing on IBM's research blog may understate the engineering overhead; the continuant stability mechanism is non-trivial to implement. No external replication has been reported.</p>
+
+      <p><strong>If you remember one thing:</strong> The transformer's core components are not laws of nature — there are more compact mathematical ways to represent what they do, and IBM's team just demonstrated one of them works at a meaningful scale.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 310" role="img" aria-label="Comparison of a standard transformer block against a CoFrGeNet block, showing parameter reduction">
+          <!-- Background -->
+          <rect width="720" height="310" fill="#F7F5F0"/>
+
+          <!-- Title -->
+          <text x="360" y="30" font-family="ui-serif" font-size="14" fill="#141413" text-anchor="middle" font-weight="bold">Inside one transformer block: standard vs. CoFrGeNet</text>
+
+          <!-- LEFT: Standard transformer -->
+          <rect x="40" y="50" width="260" height="230" rx="10" fill="white" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="170" y="78" font-family="ui-serif" font-size="13" fill="#87867F" text-anchor="middle">Standard Transformer Block</text>
+
+          <!-- Attention box -->
+          <rect x="65" y="90" width="210" height="65" rx="6" fill="#6A8CAF" fill-opacity="0.15" stroke="#6A8CAF" stroke-width="1.5"/>
+          <text x="170" y="118" font-family="system-ui" font-size="12" fill="#141413" text-anchor="middle" font-weight="600">Attention Layer</text>
+          <text x="170" y="135" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Dense matrix multiplications</text>
+          <text x="170" y="150" font-family="ui-monospace" font-size="10" fill="#6A8CAF" text-anchor="middle">~40% of block parameters</text>
+
+          <!-- Arrow -->
+          <line x1="170" y1="158" x2="170" y2="175" stroke="#D1CFC5" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- FFN box -->
+          <rect x="65" y="178" width="210" height="65" rx="6" fill="#6A8CAF" fill-opacity="0.15" stroke="#6A8CAF" stroke-width="1.5"/>
+          <text x="170" y="206" font-family="system-ui" font-size="12" fill="#141413" text-anchor="middle" font-weight="600">Feed-Forward Network</text>
+          <text x="170" y="223" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Two large linear layers</text>
+          <text x="170" y="238" font-family="ui-monospace" font-size="10" fill="#6A8CAF" text-anchor="middle">~60% of block parameters</text>
+
+          <!-- Total label -->
+          <text x="170" y="268" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle">Total: 100% of parameters</text>
+
+          <!-- RIGHT: CoFrGeNet -->
+          <rect x="420" y="50" width="260" height="230" rx="10" fill="white" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="550" y="78" font-family="ui-serif" font-size="13" fill="#87867F" text-anchor="middle">CoFrGeNet Block</text>
+
+          <!-- CF layer 1 — outer doll -->
+          <rect x="445" y="90" width="210" height="40" rx="6" fill="#D97757" fill-opacity="0.15" stroke="#D97757" stroke-width="1.5"/>
+          <text x="550" y="108" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">CF Layer — outer term (a)</text>
+          <text x="550" y="123" font-family="system-ui" font-size="9" fill="#87867F" text-anchor="middle">rough approximation</text>
+
+          <!-- CF layer 2 — inner doll 1 -->
+          <rect x="455" y="138" width="190" height="36" rx="6" fill="#D97757" fill-opacity="0.22" stroke="#D97757" stroke-width="1.5"/>
+          <text x="550" y="154" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">CF Layer — refinement (b)</text>
+          <text x="550" y="167" font-family="system-ui" font-size="9" fill="#87867F" text-anchor="middle">1 ÷ (b + …)</text>
+
+          <!-- CF layer 3 — inner doll 2 -->
+          <rect x="467" y="182" width="166" height="36" rx="6" fill="#D97757" fill-opacity="0.30" stroke="#D97757" stroke-width="1.5"/>
+          <text x="550" y="198" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">CF Layer — precision (c)</text>
+          <text x="550" y="211" font-family="system-ui" font-size="9" fill="#87867F" text-anchor="middle">1 ÷ (c + …) nested deeper</text>
+
+          <!-- Arrow showing nesting -->
+          <text x="550" y="232" font-family="system-ui" font-size="10" fill="#D97757" text-anchor="middle">↓ collapses to single output ↓</text>
+
+          <!-- Total label -->
+          <text x="550" y="268" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle">Total: <tspan font-weight="bold" fill="#D97757">50–67% of parameters</tspan></text>
+
+          <!-- VS badge -->
+          <circle cx="360" cy="165" r="22" fill="white" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="360" y="162" font-family="ui-serif" font-size="13" fill="#87867F" text-anchor="middle" font-weight="bold">vs.</text>
+          <text x="360" y="175" font-family="system-ui" font-size="8" fill="#87867F" text-anchor="middle">same task</text>
+
+          <!-- Arrow marker -->
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#D1CFC5"/>
+            </marker>
+          </defs>
+        </svg>
+        <figcaption>A standard transformer block uses two flat, parameter-heavy components in sequence. CoFrGeNet replaces them with a nesting structure — like matryoshka dolls — where each layer is a refinement of the previous one. IBM reports 50–67% fewer parameters for comparable benchmark performance.</figcaption>
+      </figure>
+
+      <h2>Why it matters</h2>
+      <p>The pacing debate is about more than numbers. What Kaplan and Pachocki are disagreeing about is whether safety governance can be reduced to a single trackable metric — and both are sophisticated enough to know the honest answer is probably no. But the more revealing moment is that Kaplan published Anthropic's loss curves at all. Internal training data like this was once treated as closely guarded as source code. That it's now circulating publicly suggests the labs are beginning to understand that making the case for AI governance requires not just arguments but evidence. The proposal to include "how much is AI now accelerating AI research" as a pacing metric is a tacit acknowledgment of something the field has been reluctant to say clearly: AI development is now partially self-propelling, and loss curves don't capture that.</p>
+      <p>CoFrGeNet pulls in the same direction from a different angle. If future models can reach comparable capability with half the parameters, the hardware moats that make frontier AI so concentrated become lower — not gone, but lower. A world where a 3-billion-parameter model that costs a quarter as much to train performs like a 6-billion-parameter one is a world with a meaningfully wider set of actors who can run serious experiments. Both stories, in the end, are about what it would take to have better-distributed oversight of a technology that is visibly outrunning the agreements meant to govern it.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://aicoder.com/news/news-20261204-anthropic-jared-kaplan-measuring-capabilities-pacing-frontier-loss-curve-1e26-flops">AICoder — Kaplan loss curve</a> ·
+        <a href="https://mlq.ai/news/anthropic-cso-shares-claude-loss-curve-counters-openai-plan/">MLQ.ai — Anthropic pacing</a> ·
+        <a href="https://alphasignal.ai/news/anthropic-challenges-openai-s-loss-based-safety-cap-with-claude-training-data">AlphaSignal — Anthropic vs OpenAI</a> ·
+        <a href="https://aiweekly.co/ai-news-today">AI Weekly Dec 4–5 digest</a> ·
+        <a href="https://www.alphaxiv.org/abs/2601.21766">CoFrGeNet on alphaXiv</a> ·
+        <a href="https://icml.cc/virtual/2026/poster/60788">ICML 2026 poster page</a> ·
+        <a href="https://arxiv.org/pdf/2602.04896">Steering Externalities (arXiv)</a> ·
+        <a href="https://aiconnections.substack.com/p/neurips-2026-the-10-papers-worth">NeurIPS 2026 programme</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Pretraining loss</div>
+        <div>A number that measures how surprised a model is by its training data — the lower it is, the better the model predicts the next word. Think of it like a student's error rate while doing homework: a lower score means they're guessing right more often. The debate this week is about whether this single test score is a reliable proxy for how capable or dangerous the student actually is.</div>
+      </div>
+      <dl>
+        <dt>FLOP</dt><dd>Short for floating-point operation — one arithmetic calculation. Training a modern language model takes roughly 10²⁶ FLOPs; Anthropic revealed this week that most 2026 Claude releases stayed below that level.</dd>
+        <dt>Reinforcement learning (RL)</dt><dd>A training technique where a model gets rewarded for producing good outputs and penalised for bad ones. Crucially, RL happens after pretraining — which is why pretraining loss doesn't capture the capabilities RL adds.</dd>
+        <dt>Activation steering</dt><dd>A technique for nudging a model's internal state during inference by adding a small vector to its activations — like adjusting the balance of a sound mixer while a song is playing. Used to make models more helpful or safer, but the new IBM/CUHK paper shows it can inadvertently weaken safety guardrails.</dd>
+        <dt>Sparse activation</dt><dd>An architecture where only a fraction of a model's parameters are active on any given input, like lighting up only some rooms in a large house. Qwen4-35B-A3B activates 3 billion of its 35 billion parameters at a time, cutting inference cost without reducing the model's total knowledge.</dd>
+        <dt>Continued fraction</dt><dd>A mathematical expression where a number is written as an integer plus a fraction whose denominator is itself an integer plus a fraction, and so on, nested indefinitely — like measuring a length by saying "it's 3 feet plus 1/7 of a foot, where that seventh is itself 1 foot plus 1/15 of a foot…" Efficient for expressing complex values compactly.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>

@@ -1,5 +1,12 @@
 [
   {
+    "num": 187,
+    "date": "2026-12-05",
+    "slug": "issues/2026-12-05.html",
+    "title": "A Ruler Short by Half",
+    "blurb": "Anthropic published its pretraining loss curves and challenged OpenAI's proposed safety speed limit — revealing how hard it is to govern AI with a single number; and IBM's CoFrGeNet replaces the transformer's core components with an 18th-century mathematical trick and cuts parameter counts in half."
+  },
+  {
     "num": 186,
     "date": "2026-12-04",
     "slug": "issues/2026-12-04.html",
