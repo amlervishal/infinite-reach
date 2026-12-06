@@ -1,5 +1,12 @@
 [
   {
+    "num": 188,
+    "date": "2026-12-06",
+    "slug": "issues/2026-12-06.html",
+    "title": "What the Nurse Carries",
+    "blurb": "Google's MedGemma 2 runs offline on a mobile device — a free, pocketable clinical AI tool any developer can download and inspect. Plus: the Allen Institute trained a 4B-parameter research agent that never touched the live internet and still beat every open rival."
+  },
+  {
     "num": 187,
     "date": "2026-12-05",
     "slug": "issues/2026-12-05.html",

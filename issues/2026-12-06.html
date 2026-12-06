@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №188 — What the Nurse Carries · Infinite Reach</title>
+  <meta name="description" content="Google's open health model now runs offline on a mobile device — the first free, pocketable clinical AI tool. Plus: the Allen Institute trained a research agent that never touched the live internet and still beat every rival." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №188 &middot; Saturday, December 6, 2026</p>
+      <h1>What the Nurse Carries</h1>
+      <p>Google's open health model now fits in a pocket and works without a signal — a small thing that might matter enormously in places where the signal is gone. The world's largest machine learning conference also opens in Sydney today, and the most interesting paper of the week may already be on a quiet corner of Hugging Face: a 4-billion-parameter research agent that learned to investigate without ever touching the live internet.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Google Research released MedGemma 2 on Wednesday — a free, open-weight health model that any developer can download and run. The original MedGemma was pulled down 10 million times by more than 60,000 users since its release last year. This version does two new things that matter. First, it adds <em>native medical tool-calling</em>: the model recognises when it needs more information, calls the right clinical resource, and weaves the result into its answer over multiple turns — the building block of a clinical reasoning agent. Second, it now comes in a version called E4B designed for edge devices, which means it runs on a mobile workstation or a tablet with no cloud connection required. The larger 26B-parameter version activates only 4 billion parameters per token — a mixture-of-experts design that keeps the memory footprint manageable. On AgentEHR, a benchmark that simulates electronic health record tasks, the 26B model improves by 31% over the previous Gemma 4 baseline. The significance is not the benchmark alone: it is that the barrier to building clinical AI has never been accuracy in isolation — it has been cost, connectivity, and institutional trust. An offline model any developer can run and inspect means a small clinic in a region with no reliable broadband can build a triage or documentation tool today, without a cloud contract or a data transfer agreement.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Open weights</span><span>MiniMax, a Chinese AI lab, released M4 — a 2.74-trillion-parameter open model priced at $0.80 per million input tokens, undercutting most of its frontier-tier rivals. The sheer scale of the model (most labs keep trillion-parameter weights private) puts it in territory usually occupied only by inference APIs.</span></li>
+        <li><span class="tag tech">NeurIPS</span><span>The 2026 Neural Information Processing Systems conference opened today in Sydney (runs Dec 6–10), with Atlanta and Paris satellite venues. This year's programme accepted 7,900 papers and 132 oral presentations — the largest programme in the conference's history.</span></li>
+        <li><span class="tag policy">Self-improvement</span><span>OpenAI said this week that its newest model meets the company's own internal "High" threshold for AI self-improvement capability — the first public statement that any lab's model has cleared that bar. OpenAI has not disclosed which model, what the threshold measures precisely, or what happens next.</span></li>
+        <li><span class="tag tech">Vision</span><span>The Allen Institute for AI released Molmo 3, an open vision-language model focused on 3D spatial understanding — it can estimate where objects are in depth, not just name them. Weights are under Apache 2.0, though the training data retains academic and non-commercial restrictions.</span></li>
+        <li><span class="tag money">Images</span><span>Black Forest Labs (the team behind Flux) shipped Flux 3.1, claiming the fastest frontier-quality image generation yet: one-megapixel outputs in roughly three seconds and 4K in up to 15 seconds on current hardware.</span></li>
+      </ul>
+
+      <!-- CENTERPIECE -->
+      <h2>Paper, explained: Teaching a research agent in a closed library</h2>
+      <p class="kicker">DR Tulu 2: Scaling Simulated Environments for Deep Research Agents &middot; Zijian Chen, Gonçalo Faria, Akari Asai et al. (Allen Institute for AI) &middot; arXiv:2612.02821, December 1, 2026 &middot; <a href="https://github.com/allenai/dr-tulu2">GitHub repo</a></p>
+
+      <p>A team at the Allen Institute trained a 4-billion-parameter research agent to beat every openly available rival — without ever letting it search the live web during training. The trick: they built the library themselves.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>When you teach an AI to do research — to issue search queries, read documents, follow up on what it finds, and synthesise an answer across many steps — you need to run a lot of training attempts. The agent issues a query, gets back some documents, reads them, decides whether it needs to search again, and repeats. Each attempt might involve dozens of search calls. If those calls go to a live search engine like Google or Bing, you're paying API fees and running into rate limits on every training run. At the scale needed for reinforcement learning — tens of thousands of rollouts — that becomes prohibitively expensive and slow.</p>
+      <p>The alternative is obvious in principle but hard to build: give the agent a local document collection to search instead, and train entirely against that. The catch is that you need the collection to be realistic and varied enough that what the agent learns actually transfers to the real internet. Building such a collection by hand, for each of the many different research questions you want to cover, doesn't scale. The Allen team's question was: can the process of building the library be automated, too?</p>
+
+      <h3>How it works</h3>
+      <p>Their answer is a framework they call <em>DR-Anything</em>. Think of it this way: imagine you're a librarian who needs to train a new researcher. You don't hand them the keys to the actual archive — it's too large, too expensive, and they'd spend half their time getting distracted. Instead, you curate a practise collection: a set of research questions you've written yourself, with supporting documents you've gathered from credible sources, indexed so they're searchable. The trainee researcher practises on that until they're good. Then you give them the real archive.</p>
+      <p>DR-Anything automates the librarian's job. For each research topic, the framework builds a question (from crowdsourced data or existing datasets), gathers a matching set of documents (from Hugging Face text corpora), and indexes them using BM25 — a classic keyword-based search algorithm that finds documents the way a traditional search engine would. The agent then practises on those local indexes: it issues queries, retrieves documents, reads them, decides whether its current answer is complete, and either issues a follow-up query or submits a final answer. At each step, the agent receives a reward signal based on whether its final answer was correct. That reward signal trains the agent to do better next time, using reinforcement learning.</p>
+      <p>The team ran the training in three sequential stages, each with its own curated library: a broad general web stage, then a science-focused stage, then a finance-focused stage. Starting from Qwen3.5-4B, a 4-billion-parameter base model, training proceeded with Prime-RL, an open-source reinforcement learning library for language models. The key point is that at no stage did the model issue a single query to the live internet.</p>
+
+      <h3>What they actually did</h3>
+      <p>The resulting model, DR-Tulu2-4B, was tested on ten diverse research benchmarks drawn from different domains — including science, finance, general knowledge, and multi-step fact-finding. All testing used live web search rather than the simulated environments used during training, to check that the skills generalised. The model and its training code are released under Apache 2.0, and the BM25 indexes are built from publicly available Hugging Face corpora, making the full training pipeline reproducible without proprietary data.</p>
+
+      <h3>What they found</h3>
+      <p>DR-Tulu2-4B set a new state of the art among open deep-research agents on 9 of the 10 benchmarks tested. It outperformed larger open models — including models with more than twice as many parameters — on most tasks. The improvements were not concentrated in one domain: they appeared across general web research, scientific literature, and financial document tasks. The team reports that the multi-stage curriculum (general → science → finance) was important; training on only one domain and testing on others degraded performance noticeably.</p>
+      <p>One pleasant surprise: the agent generalised well to live web search even though it had only ever seen simulated document collections during training. The skills learned in a closed library — how to formulate a good query, how to decide when you have enough information, how to combine facts from multiple sources — transferred to the real internet. The researchers suggest this is because the structure of the task (search, read, refine, synthesise) is similar regardless of what index you're searching.</p>
+
+      <h3>The catch</h3>
+      <p>The largest competing model the team compared against was not stated in publicly available information from the repo — so "beats larger open models" is a claim worth checking against the full paper before repeating. The 4B parameter model wins by training methodology, not raw capability; a well-trained 70B model with similar methodology might push the results further, but that experiment wasn't done. Training on simulated environments means the agent has never seen the quirks of real web search results — advertisements, SEO-optimised noise, paywalled content — during training. How much that matters in deployment will only become clear as people use it.</p>
+
+      <p><strong>If you remember one thing:</strong> You don't need to let an AI practise on the real internet to teach it to research well — a good curated library and the right reward signal are enough, and that makes the training reproducible and affordable for anyone.</p>
+
+      <!-- SVG: DR Tulu 2 training loop -->
+      <figure>
+        <svg viewBox="0 0 720 280" role="img" aria-label="DR Tulu 2 training loop: question, local library, agent search, reward, and repeat">
+          <rect width="720" height="280" fill="#F7F5F0"/>
+
+          <!-- Title -->
+          <text x="360" y="28" font-family="ui-serif" font-size="14" fill="#141413" text-anchor="middle" font-weight="bold">How DR Tulu 2 learns to research — entirely offline</text>
+
+          <!-- Step 1: Question -->
+          <rect x="30" y="55" width="130" height="58" rx="8" fill="white" stroke="#D97757" stroke-width="2"/>
+          <text x="95" y="80" font-family="system-ui" font-size="11" fill="#D97757" text-anchor="middle" font-weight="700">1. QUESTION</text>
+          <text x="95" y="97" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">Auto-generated from</text>
+          <text x="95" y="109" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">real datasets</text>
+
+          <!-- Arrow 1→2 -->
+          <line x1="162" y1="84" x2="195" y2="84" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Step 2: Local Library -->
+          <rect x="197" y="55" width="140" height="58" rx="8" fill="white" stroke="#6A8CAF" stroke-width="2"/>
+          <text x="267" y="80" font-family="system-ui" font-size="11" fill="#6A8CAF" text-anchor="middle" font-weight="700">2. LOCAL LIBRARY</text>
+          <text x="267" y="97" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">BM25-indexed docs</text>
+          <text x="267" y="109" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">from Hugging Face</text>
+
+          <!-- Arrow 2→3 -->
+          <line x1="339" y1="84" x2="372" y2="84" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Step 3: Agent searches -->
+          <rect x="374" y="40" width="145" height="88" rx="8" fill="white" stroke="#788C5D" stroke-width="2"/>
+          <text x="446" y="66" font-family="system-ui" font-size="11" fill="#788C5D" text-anchor="middle" font-weight="700">3. AGENT SEARCHES</text>
+          <text x="446" y="84" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">Query → retrieve docs</text>
+          <text x="446" y="96" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">→ read → decide:</text>
+          <text x="446" y="108" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">search again or answer?</text>
+
+          <!-- Arrow 3→4 -->
+          <line x1="521" y1="84" x2="554" y2="84" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Step 4: Reward -->
+          <rect x="556" y="55" width="130" height="58" rx="8" fill="white" stroke="#D97757" stroke-width="2"/>
+          <text x="621" y="80" font-family="system-ui" font-size="11" fill="#D97757" text-anchor="middle" font-weight="700">4. REWARD</text>
+          <text x="621" y="97" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">Was the answer</text>
+          <text x="621" y="109" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">correct? Train on that.</text>
+
+          <!-- Loop arrow back -->
+          <path d="M621,115 Q621,185 360,185 Q99,185 95,115" fill="none" stroke="#87867F" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arr)"/>
+          <text x="360" y="205" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Repeat across thousands of rollouts. No live internet ever touches the training loop.</text>
+
+          <!-- Deploy note -->
+          <rect x="250" y="225" width="220" height="38" rx="6" fill="#788C5D" fill-opacity="0.12" stroke="#788C5D" stroke-width="1.5"/>
+          <text x="360" y="241" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle" font-weight="600">At evaluation time only:</text>
+          <text x="360" y="255" font-family="system-ui" font-size="10" fill="#141413" text-anchor="middle">real live web search — skills transfer.</text>
+
+          <!-- Arrow marker -->
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 Z" fill="#87867F"/>
+            </marker>
+          </defs>
+        </svg>
+        <figcaption>DR Tulu 2's full training loop runs entirely in simulated local search environments. Only during final testing does the model encounter the live web — and the learned skills transfer.</figcaption>
+      </figure>
+
+      <h2>From the people we follow</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Dwarkesh Patel</span><span>Published a sharp December 2 essay proposing a "90-day deployment rule": AI labs should be barred from using any newly trained model to help build its successor until that model has been publicly available for 90 days. Patel's argument is that Anthropic's own 14-day internal cooling-off period (announced by Dario Amodei last week) is unverifiable from the outside — and that roughly a third of all Claude usage today is Anthropic's own internal usage, so the distinction between "internal use" and "capability feedback" is thinner than it appears. <a href="https://www.dwarkesh.com/p/rsiobjections">link</a></span></li>
+      </ul>
+
+      <h2>Why it matters</h2>
+      <p>Two stories this week share a quiet theme: the most useful advances are not always the biggest models. MedGemma 2 is a 26-billion-parameter model that fits on a workstation, runs without cloud, and was downloaded over ten million times in its previous form — not because it beats GPT-6 on a leaderboard, but because it is inspectable, deployable, and free. DR Tulu 2 is a 4-billion-parameter model that beats research agents with far more parameters — not because it is bigger, but because it was trained more thoughtfully. The implication is not that scale doesn't matter, but that methodology is now competing with scale for real-world usefulness. The labs building the largest models will keep those edges. But the labs, institutes, and hospitals building the most useful tools may increasingly be doing it with the smaller, carefully trained, openly licensed ones — the ones a nurse can carry.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://blog.google/innovation-and-ai/technology/health/medgemma-2/">Google Blog — MedGemma 2</a> ·
+        <a href="https://research.google/blog/introducing-medgemma-2-our-most-capable-open-model-for-health-ai-developers/">Google Research — MedGemma 2 technical post</a> ·
+        <a href="https://github.com/allenai/dr-tulu2">Allen Institute — DR Tulu 2 GitHub repo</a> ·
+        <a href="https://www.dwarkesh.com/p/rsiobjections">Dwarkesh Patel — RSI objections essay</a> ·
+        <a href="https://pricepertoken.com/news/model-releases">Price Per Token — MiniMax M4 release</a> ·
+        <a href="https://www.technology.org/2026/12/04/mistral-crashtral-crash-dynamics-ai-car-crash-simulation-frontal-impact/">Technology.org — Crashtral</a> ·
+        <a href="https://aiweekly.co/alerts/google-releases-medgemma-2-open-models-for-clinical-agents">AI Weekly — MedGemma 2</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Mixture of Experts (MoE)</div>
+        <div>A model design where the full network is divided into many specialised sub-networks ("experts"). For any given input, only a few experts activate — the rest stay dormant. The model is large in total capacity but small in what it actually computes for each token. MedGemma 2's 26B model activates only 4B parameters at a time, keeping memory and speed close to a 4B model while drawing on the knowledge of a 26B one. Think of a hospital with 26 specialists: for any given patient, only 4 are in the room.</div>
+      </div>
+      <dl>
+        <dt>BM25</dt><dd>A classic text-search scoring algorithm — the backbone of most keyword search engines for decades. DR Tulu 2 uses it to build searchable local document collections for training. Fast, transparent, and no neural network required.</dd>
+        <dt>Reinforcement learning (RL)</dt><dd>Training by reward rather than by example. Instead of showing a model the right answer, you let it try, tell it whether it did well, and let it adjust. DR Tulu 2 learns research skills this way: issue a query, read, answer, check if the answer was correct, repeat.</dd>
+        <dt>AgentEHR</dt><dd>A benchmark that tests how well an AI model can reason over electronic health records — the structured databases hospitals use to log patient data. A good score means the model can answer clinical questions from the kind of messy, abbreviation-heavy records real hospitals produce.</dd>
+        <dt>Edge device</dt><dd>A computing device that runs locally rather than sending data to a cloud server — a phone, a tablet, a local workstation. MedGemma 2's E4B model is designed to run on edge devices, meaning it works without an internet connection.</dd>
+        <dt>Rollout (RL training)</dt><dd>One complete attempt by an agent at a task during training — issue queries, read results, produce an answer. Reinforcement learning requires thousands of rollouts to converge, which is why running them against live APIs gets expensive fast.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
