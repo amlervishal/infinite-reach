@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №189 — The Key Nobody Turned · Infinite Reach</title>
+  <meta name="description" content="OpenAI and Anthropic's unreleased models found cracks in the math that encrypts the web — a find nobody expected; and a new paper explains why AI agents forget as soon as a task ends." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №189 &middot; Monday, December 8, 2026</p>
+      <h1>The Key Nobody Turned</h1>
+      <p>The digital handshake that secures every bank login and private message was quietly tested this week by software built to find patterns in mathematics — and something in the underlying algorithms didn't hold up the way everyone assumed for forty years.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>OpenAI and Anthropic disclosed this week that separate internal AI models, while testing unreleased systems, independently found mathematical weaknesses in some widely-used internet cryptography. The companies reported their findings to US government agencies — the NSA, CISA, and the Office of the National Cyber Director — before going public. No passwords have been stolen; the flaws sit in the underlying math, not anyone's specific implementation. The response has been swift: Google announced Chrome will stop trusting website certificates using the ECDSA P-256 standard from March 15, 2027. The NSA, according to Reuters, has asked the labs to suspend AI-powered cryptography research. Both companies are compressing a years-long migration to post-quantum cryptography into the first half of 2027. The government called the findings "not an immediate threat" to the public — a phrase that lands differently once you know why it was said at all.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Math</span><span>OpenAI posted six manuscripts claiming an internal model disproved the smooth four-dimensional Poincaré conjecture — a 70-year-old open problem — by constructing exotic four-dimensional spheres. Partial Lean verification is complete; independent mathematicians have only begun reviewing the full proof. <a href="https://www.nature.com/articles/d41586-026-03994-0">Nature</a></span></li>
+        <li><span class="tag tech">DeepMind</span><span>Google DeepMind quietly pushed roughly 25,000 Lean 4 formalizations of academic math papers to 42 GitHub repositories using Gemini 4, with no blog post or announcement. About 1,109 papers in the set carry a "potential conclusion mismatch" flag — places where the AI-written proof diverges from what the paper claimed. <a href="https://emergent.sh/news/deepmind-formal-papers-27-939-lean-proofs">Emergent</a></span></li>
+        <li><span class="tag policy">Pauses</span><span>Anthropic pushed back its next frontier model's pretraining by at least six weeks and announced a 14-day buffer policy: after any model "advances the frontier," the company will wait before using it to accelerate the next one. OpenAI's chief scientist Jakub Pachocki separately called on all labs to agree on a capability ceiling — and not train systems they cannot control. <a href="https://www.axios.com/2026/11/30/new-essay-pacing-ai-delay">Axios</a></span></li>
+        <li><span class="tag money">UK</span><span>The UK government allocated £500 million for frontier model testing and cyber-defence in its AI budget and established a new AI cabinet committee, as part of a push described as "AI for schools, hospitals and councils." <a href="https://automatinggovernmentinsights.substack.com/p/ai-in-government-policy-brief-wc-dc1">AI in Government Brief</a></span></li>
+      </ul>
+
+      <!-- CENTERPIECE: ~550-850 words. Walk through the paper from scratch. -->
+      <h2>Paper, explained: Belief states for agents that keep learning</h2>
+      <p class="kicker">EBM: Evolving Belief Memory for Continual Learning Agents &middot; Ren, Cai &amp; Hu &middot; <a href="https://arxiv.org/abs/2612.06712">arXiv:2612.06712</a></p>
+      <p>An AI agent that completes one task and starts another usually begins the new one from scratch — a little like a detective who burns their notes after every case. This paper proposes a smarter approach: a living belief state that the agent carries across tasks, updating what it knows and holding on to what it still suspects.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>The technical term for learning across a sequence of related tasks without forgetting is <em>continual learning</em> — and it has been an open research problem for years. AI systems struggle with two failure modes. The first is catastrophic forgetting: a model fine-tuned on a new task overwrites what it learned before, losing hard-won knowledge. The second is memory bloat: systems that simply pile up raw interaction logs across tasks end up with enormous, noisy archives that are expensive to search and easy to get lost in.</p>
+      <p>Neither solves the deeper problem. What an agent actually needs is not raw memory but <em>understanding</em> — a compact, structured summary of how the environment works. When you've played poker a hundred times, you don't remember every hand; you've formed beliefs ("always check your opponent's bet-sizing on the river") that distil those hands into useful knowledge. Building that kind of belief in an AI system turns out to be surprisingly hard, because the beliefs need to be validated against evidence, updated when they're wrong, and held in reserve when they're only partially confirmed.</p>
+
+      <h3>How it works</h3>
+      <p>EBM gives each agent a persistent <em>belief state</em>: a list of propositions about the environment, each tagged with its current status and the evidence behind it. Think of it as a detective's theory book. After working a case in a city, the detective keeps a small set of notes: "The liquor store closes at 10 PM — confirmed." "The pawnshop owner knows everyone — confirmed." "The red van I keep seeing belongs to a delivery company — still checking." The case is over, but the notebook comes to the next one.</p>
+      <p>In EBM, each proposition can be in one of three states: <span style="color:#788C5D;font-weight:600">VERIFIED</span> (backed by solid evidence), <span style="color:#6A8CAF;font-weight:600">HYPOTHESIZED</span> (plausible but not yet confirmed), or <span style="color:#D97757;font-weight:600">REFUTED</span> (tested and found wrong). When a new task starts, the agent proposes relevant propositions — asking what it already suspects about the new environment — then gathers evidence, updates statuses, and stores the result. Crucially, HYPOTHESIZED propositions are kept rather than discarded. The agent might not know yet whether a database column is numeric or text, but suspecting it's numeric is still a useful prior that shapes how it queries. The proposal step and the validation step are both run by the same underlying language model, so the system scales naturally as models improve, without requiring a separate memory database or retrieval system.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="Diagram showing the EBM belief state persisting between tasks">
+          <defs>
+            <marker id="arr189" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#87867F"/>
+            </marker>
+          </defs>
+          <!-- Task 1 -->
+          <rect x="10" y="82" width="124" height="84" rx="8" fill="#F5F3EE" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="72" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#141413" font-weight="600">Task 1</text>
+          <text x="72" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#87867F">database</text>
+          <text x="72" y="152" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#87867F">querying</text>
+          <!-- Arrow left -->
+          <line x1="134" y1="124" x2="175" y2="124" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr189)"/>
+          <!-- Belief State box -->
+          <rect x="180" y="38" width="360" height="192" rx="8" fill="#FDFCFA" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="360" y="62" text-anchor="middle" font-family="Georgia,ui-serif,serif" font-size="12" fill="#141413" font-weight="700" letter-spacing="2">BELIEF  STATE</text>
+          <!-- VERIFIED row -->
+          <rect x="193" y="72" width="334" height="32" rx="5" fill="#788C5D" fill-opacity="0.07"/>
+          <rect x="193" y="72" width="80" height="32" rx="5" fill="#788C5D" fill-opacity="0.2"/>
+          <text x="233" y="92" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#788C5D" font-weight="700">VERIFIED</text>
+          <text x="307" y="92" font-family="system-ui,sans-serif" font-size="11" fill="#141413">Columns: id, name, score</text>
+          <!-- HYPOTHESIS row 1 -->
+          <rect x="193" y="110" width="334" height="32" rx="5" fill="#6A8CAF" fill-opacity="0.07"/>
+          <rect x="193" y="110" width="90" height="32" rx="5" fill="#6A8CAF" fill-opacity="0.2"/>
+          <text x="238" y="130" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#6A8CAF" font-weight="700">HYPOTHESIS</text>
+          <text x="307" y="130" font-family="system-ui,sans-serif" font-size="11" fill="#141413">score column is a float</text>
+          <!-- REFUTED row -->
+          <rect x="193" y="148" width="334" height="32" rx="5" fill="#D97757" fill-opacity="0.07"/>
+          <rect x="193" y="148" width="72" height="32" rx="5" fill="#D97757" fill-opacity="0.2"/>
+          <text x="229" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#D97757" font-weight="700">REFUTED</text>
+          <text x="307" y="168" font-family="system-ui,sans-serif" font-size="11" fill="#141413">score is always &gt; 0</text>
+          <!-- HYPOTHESIS row 2 -->
+          <rect x="193" y="186" width="334" height="32" rx="5" fill="#6A8CAF" fill-opacity="0.07"/>
+          <rect x="193" y="186" width="90" height="32" rx="5" fill="#6A8CAF" fill-opacity="0.2"/>
+          <text x="238" y="206" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#6A8CAF" font-weight="700">HYPOTHESIS</text>
+          <text x="307" y="206" font-family="system-ui,sans-serif" font-size="11" fill="#141413">table has ≥ 5 rows</text>
+          <!-- Arrow right -->
+          <line x1="540" y1="124" x2="581" y2="124" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr189)"/>
+          <!-- Task 2 -->
+          <rect x="586" y="82" width="124" height="84" rx="8" fill="#F5F3EE" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="648" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#141413" font-weight="600">Task 2</text>
+          <text x="648" y="134" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#87867F">new</text>
+          <text x="648" y="152" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#87867F">database</text>
+          <!-- Bottom caption line -->
+          <text x="360" y="244" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#87867F">Hypothesized propositions are kept — not discarded — when moving to the next task.</text>
+        </svg>
+        <figcaption>The EBM belief state persists across tasks, tracking propositions as VERIFIED (olive), HYPOTHESIZED (sky), or REFUTED (clay). The key insight: half-confirmed beliefs are carried forward to the next task rather than thrown away — this turns out to matter.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>The researchers tested EBM on two adapted continual-learning environments: a Database environment, where the agent must learn to query a database whose structure changes from task to task, and a Poker environment, where the game's rules shift across rounds. They compared the EBM framework against baselines using three different backbone language models, measuring mean reward across tasks to see how well each system accumulated and used knowledge over time.</p>
+
+      <h3>What they found</h3>
+      <p>EBM achieved the highest mean reward across backbone models on the Database environment and remained competitive on Poker. An ablation study — a test where researchers strip away one part of a system to see what it contributed — found that the unresolved HYPOTHESIZED propositions were doing meaningful work. Agents whose belief states dropped unresolved propositions at task boundaries performed worse. That is: it's not enough to remember what you've confirmed and what you've ruled out; you also need to remember what you're still not sure about. The team further showed that an EBM-trained belief state can be handed to a fresh, memoryless agent and improve its performance, suggesting the beliefs encode genuine transferable knowledge rather than task-specific tricks.</p>
+
+      <h3>The catch</h3>
+      <p>The paper was posted December 4, 2026, and has not yet been peer-reviewed. Both evaluation environments — Database and Poker — are carefully designed to have cleanly shifting dynamics across tasks, which makes them ideal test beds but quite different from messier real-world settings where task boundaries blur, evidence is noisy, and there is no ground truth to validate propositions against. How well EBM generalises to those conditions remains open.</p>
+
+      <p><strong>If you remember one thing:</strong> An AI agent that keeps its half-tested theories — not just its confirmed facts — learns faster and transfers knowledge better across tasks than one that doesn't.</p>
+
+      <h2>Why it matters</h2>
+      <p>Two stories this week converge on the same uncomfortable point. Software found a weakness in cryptography that underpins almost every secure internet connection — a weakness that decades of human scrutiny didn't find. And a new paper argues that the way AI agents learn is still fundamentally broken: they can't hold a theory in reserve, test it over time, and build a durable picture of the world the way a person does. Both are arguments about the same gap: we are building systems of genuine mathematical power whose inner workings we don't fully understand yet, and whose learning still looks very different from ours. The cryptography story and the EBM paper point, in opposite directions, at the same thing: how much further there is to go.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet/">BleepingComputer</a> ·
+        <a href="https://thehackernews.com/2026/12/openai-and-anthropic-confirm.html">The Hacker News</a> ·
+        <a href="https://www.securityweek.com/openai-anthropic-confirm-cryptographic-flaws-as-browsers-move-away-from-p-256/">SecurityWeek</a> ·
+        <a href="https://www.nature.com/articles/d41586-026-03994-0">Nature (Poincaré)</a> ·
+        <a href="https://emergent.sh/news/deepmind-formal-papers-27-939-lean-proofs">Emergent (DeepMind Formal Papers)</a> ·
+        <a href="https://www.axios.com/2026/11/30/new-essay-pacing-ai-delay">Axios (Anthropic delay)</a> ·
+        <a href="https://automatinggovernmentinsights.substack.com/p/ai-in-government-policy-brief-wc-dc1">AI in Government Policy Brief</a> ·
+        <a href="https://arxiv.org/abs/2612.06712">arXiv:2612.06712</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Post-quantum cryptography</div>
+        <div>Today's internet encryption relies on math problems that are hard for classical computers but could be solved quickly by a quantum computer. Post-quantum cryptography replaces those problems with different ones that quantum computers are also bad at. Think of it as swapping a lock that a futuristic lockpick could open in seconds for one that would take longer than the age of the universe, even for the best machine conceivable.</div>
+      </div>
+      <dl>
+        <dt>ECDSA P-256</dt><dd>A widely-used algorithm for digital signatures — the math that lets a website prove it's who it says it is. P-256 is the specific elliptic curve (a mathematical shape) the algorithm runs on. Chrome is moving away from it for certificate authority keys by March 2027.</dd>
+        <dt>Lean (proof assistant)</dt><dd>Software that checks whether a mathematical proof is logically correct — like spell-check, but for theorems. A proof that passes Lean can't have a hidden logical gap; it's correct by definition.</dd>
+        <dt>Continual learning</dt><dd>The ability of an AI system to keep learning from new tasks without erasing what it learned before. Humans do this naturally; most AI systems struggle badly with it.</dd>
+        <dt>Proposition (in EBM)</dt><dd>A statement an agent believes about its environment: "this database has three columns," or "the score field is a number." In EBM, each proposition carries a status (verified / hypothesized / refuted) and evidence, like a detective's working theory.</dd>
+        <dt>Formal verification</dt><dd>Checking code or proofs using mathematics rather than testing. Something that passes formal verification is correct by logical necessity — no edge case can break it.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>

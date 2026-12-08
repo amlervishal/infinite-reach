@@ -1,5 +1,12 @@
 [
   {
+    "num": 189,
+    "date": "2026-12-08",
+    "slug": "issues/2026-12-08.html",
+    "title": "The Key Nobody Turned",
+    "blurb": "OpenAI and Anthropic's unreleased models found cracks in the math that encrypts the web — a find nobody expected; and a new paper explains why AI agents forget as soon as a task ends."
+  },
+  {
     "num": 188,
     "date": "2026-12-06",
     "slug": "issues/2026-12-06.html",
