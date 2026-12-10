@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №191 — What the Stamp Costs · Infinite Reach</title>
+  <meta name="description" content="A Chinese lab built a frontier model on the chips America tried to restrict; and a new paper finds that watermarking your AI output — now legally required in several countries — quietly degrades the tool you use to catch hallucinations." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №191 &middot; Thursday, December 10, 2026</p>
+      <h1>What the Stamp Costs</h1>
+      <p>China's MiniMax lab released a two-and-a-half-trillion-parameter model built to run on the chips America tried to cut off — and it tops the open-weight rankings. Meanwhile a new paper has a warning for the regulators pushing watermarking requirements: the tool that proves an AI wrote something may quietly break the tool that tells you when to trust it.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>MiniMax M4, released December 3 via API with open weights promised soon, is a 2.74-trillion-parameter model with a one-million-token context window — deliberately built for Huawei chips rather than Nvidia GPUs, which the US has restricted from export to China. It now sits at the top of the Vals open-weight leaderboard on agentic benchmarks, though it trails Kimi K3.1 Pro on some coding tasks. The API is priced at $0.80 per million input tokens and $3.10 per million output tokens. The significance isn't just the numbers: a lab working around semiconductor restrictions produced a model that rivals the ones those restrictions were meant to prevent. The route around the wall has arrived.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Open weights</span><span>Reflection AI says it finished pre-training Beam 2 Base, an 839-billion-parameter sparse mixture-of-experts model — another open-weight flagship entering a rapidly crowding field. API and weights details not yet announced.</span></li>
+        <li><span class="tag tech">Weather</span><span>The Allen Institute for AI released Vernier, an open model that takes NOAA's broad national weather forecasts and sharpens them to 100-metre maps — precise enough to predict street-level conditions. One of the first foundation models purpose-built for local prediction.</span></li>
+        <li><span class="tag policy">Legislation</span><span>Microsoft president Brad Smith asked Congress on December 8 to pass federal AI safety legislation in the first half of 2027, with explicit powers to halt dangerous model releases before they reach the public.</span></li>
+        <li><span class="tag money">Research</span><span>A randomized trial (Anthropic-funded, 600 social scientists) found that researchers with Claude Max access started 14% more projects than controls — but showed no measurable increase in published papers yet. More starts, same finishes: productivity gains that haven't reached the finish line.</span></li>
+        <li><span class="tag tech">Voice</span><span>AmphionLive, an open-source full-duplex voice agent, launched this week. It pairs an always-on spoken frontend with an asynchronous LLM backend, aiming for low-latency conversation without requiring a full pause before responding.</span></li>
+      </ul>
+
+      <!-- CENTERPIECE -->
+      <h2>Paper, explained: when marking your work breaks your fact-checker</h2>
+      <p class="kicker">Take It with a Grain of Salt: When Watermarking Undermines Uncertainty Quantification for LLMs &middot; Mohit Singh Chauhan &amp; Dylan Bouchard &middot; <a href="https://www.opentrain.ai/papers/take-it-with-a-grain-of-salt-when-watermarking-undermines-uncertainty-quantifica--arxiv-2612.06243/">arXiv:2612.06243</a></p>
+      <p>Regulators are pushing for watermarks on AI-generated text. Developers are deploying systems that detect when their model is likely hallucinating. This paper says those two things may quietly undercut each other — and the problem lives deeper in the machinery than it first appears.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>When a large language model generates text, it doesn't produce words directly. At each step it produces a probability distribution — a ranked list of candidate next tokens, each with a likelihood — and then picks one. For most of the history of language models, that pick was straightforward: take the top candidate, or sample from the distribution with some randomness to vary the output.</p>
+
+      <p>Two important tools have grown up around this mechanism, and they both depend on watching how those picks are made.</p>
+
+      <p>The first is watermarking. The basic idea is to bias the token selection slightly, in a way that leaves a statistical signature. During generation, tokens are secretly sorted into two groups — "green" and "red" — and the model is nudged to prefer green tokens. The resulting text looks normal to a reader, but a detector holding the secret sorting key can spot the pattern and confirm the text came from that model. Several regulatory bodies are now either recommending or requiring this for AI-generated public-facing content.</p>
+
+      <p>The second is uncertainty quantification (UQ) — a family of methods for estimating how confident an AI's output actually is, which lets developers flag answers the model is likely to have made up. The most common approach works by sampling the same question multiple times and measuring how consistent the answers are. If the model gives the same answer eight times out of ten, it's probably more confident than if it gives five different answers. That consistency is used as a proxy for reliability.</p>
+
+      <p>The trouble is that both tools are reaching into the same drawer: token-selection probabilities. And they want to find that drawer in opposite states.</p>
+
+      <h3>How it works</h3>
+
+      <p>Think of a court reporter who secretly types a hidden marker into every transcript — a subtle statistical pattern in which word endings they choose when both are correct. The pattern is invisible in any single document, but a forensic expert with the codebook can spot it across millions of words.</p>
+
+      <p>Now imagine a different specialist, a proofreader, whose job is to judge how confident the reporter sounds. The proofreader does this by asking: when the reporter had two equally valid ways to phrase something, how consistently did they choose the same one? High consistency means the reporter was sure of what they heard. Low consistency suggests uncertainty.</p>
+
+      <p>The hidden-marker system breaks this. The reporter is now choosing words partly for the secret code, not just for meaning and confidence. The proofreader's consistency measure gets contaminated — they can no longer tell whether the choices reflect genuine certainty or just the demands of the encoding scheme. In exactly the same way, watermarking biases token selection, and UQ methods measure the shape of token selection. The watermark's thumb on the scale looks, to the UQ detector, like confident, low-variance choices — even when the model is actually uncertain.</p>
+
+      <p>What makes this hard to fix is that the two tools are designed for entirely separate purposes by entirely separate teams — safety engineers thinking about accountability and safety engineers thinking about reliability — and neither is naturally watching for interference with the other. The collision is a side effect of two reasonable design decisions made independently.</p>
+
+      <h3>What they actually did</h3>
+      <p>Chauhan and Bouchard tested multiple mainstream watermarking schemes against multiple UQ methods, running them on factual question-answering tasks where the correct answer is verifiable. They measured calibration — how well the model's expressed confidence matched its actual accuracy — and consistency, the standard proxy for uncertainty. They compared the same models with and without watermarking applied, holding everything else constant.</p>
+
+      <!-- SVG figure -->
+      <figure>
+        <svg viewBox="0 0 720 310" role="img" aria-label="Diagram showing how watermarking and uncertainty quantification both reach into token selection, creating interference">
+          <defs>
+            <marker id="arr191a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#D97757"/>
+            </marker>
+            <marker id="arr191b" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#6A8CAF"/>
+            </marker>
+            <marker id="arr191c" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,1 L7,4 L0,7 Z" fill="#87867F"/>
+            </marker>
+          </defs>
+
+          <!-- Central mechanism: token selection box -->
+          <rect x="280" y="118" width="162" height="62" rx="8" fill="#F5F3EE" stroke="#D1CFC5" stroke-width="2"/>
+          <text x="361" y="144" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#141413" font-weight="700">Token selection</text>
+          <text x="361" y="162" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#87867F">the model's probability picks</text>
+
+          <!-- Left: Watermarking -->
+          <rect x="30" y="62" width="148" height="58" rx="8" fill="#FFF5F2" stroke="#D97757" stroke-width="1.8"/>
+          <text x="104" y="86" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#D97757" font-weight="700">Watermarking</text>
+          <text x="104" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#87867F">biases picks for the signal</text>
+
+          <!-- Left: Watermarking arrow -->
+          <line x1="178" y1="118" x2="278" y2="149" stroke="#D97757" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr191a)"/>
+          <text x="208" y="124" font-family="system-ui,sans-serif" font-size="9.5" fill="#D97757">nudges toward</text>
+          <text x="208" y="136" font-family="system-ui,sans-serif" font-size="9.5" fill="#D97757">"green" tokens</text>
+
+          <!-- Right: UQ / hallucination detector -->
+          <rect x="542" y="62" width="148" height="58" rx="8" fill="#F2F5FA" stroke="#6A8CAF" stroke-width="1.8"/>
+          <text x="616" y="82" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#6A8CAF" font-weight="700">Hallucination</text>
+          <text x="616" y="97" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#6A8CAF" font-weight="700">detector</text>
+          <text x="616" y="114" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#87867F">reads consistency of picks</text>
+
+          <!-- Right: UQ arrow -->
+          <line x1="542" y1="118" x2="444" y2="149" stroke="#6A8CAF" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arr191b)"/>
+          <text x="460" y="124" font-family="system-ui,sans-serif" font-size="9.5" fill="#6A8CAF" text-anchor="end">measures</text>
+          <text x="460" y="136" font-family="system-ui,sans-serif" font-size="9.5" fill="#6A8CAF" text-anchor="end">variance here</text>
+
+          <!-- Bottom: Output -->
+          <rect x="280" y="236" width="162" height="46" rx="8" fill="#F5F3EE" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="361" y="260" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="600">Generated text</text>
+          <text x="361" y="276" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#87867F">watermarked &amp; possibly wrong</text>
+
+          <!-- Token selection → Output arrow -->
+          <line x1="361" y1="180" x2="361" y2="234" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr191c)"/>
+
+          <!-- Conflict label -->
+          <rect x="260" y="10" width="202" height="30" rx="6" fill="#FFF9F7" stroke="#D97757" stroke-width="1"/>
+          <text x="361" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10.5" fill="#D97757" font-weight="600">Both tools reach into the same mechanism</text>
+        </svg>
+        <figcaption>Watermarking biases token selection to encode a detectable signature; uncertainty quantification measures the shape of token selection to flag hallucinations. When both operate at once, the watermark's thumb on the scale looks to the hallucination detector like high confidence — even when the model is guessing.</figcaption>
+      </figure>
+
+      <h3>What they found</h3>
+      <p>Watermarked outputs showed measurably degraded calibration: the model's expressed confidence no longer tracked its actual accuracy as well. Consistency-based hallucination detectors tended to overestimate how sure the model was — the green-token bias made outputs look more stable than they were. The effect varied across watermarking schemes; some lighter approaches preserved more of the UQ signal than heavier ones. But no tested scheme left the hallucination-detection tool fully intact.</p>
+
+      <p>The practical implication is uncomfortable: deploy both tools together, as a thoughtful developer following both good-practice guidance and new regulatory requirements might, and your system will be more accountable but less able to tell when it's making things up.</p>
+
+      <h3>The catch</h3>
+      <p>The experiments cover specific tasks, specific models, and specific pairing of UQ and watermarking schemes. The magnitude of the interference varies — a lighter watermark may leave enough UQ signal to work with. And future watermarking schemes might be designed from the ground up to avoid this interference. The paper is a first systematic look at a collision that was largely unnoticed before; it doesn't claim the problem is unsolvable, only that it exists and that nobody has been accounting for it.</p>
+
+      <p><strong>If you remember one thing:</strong> Two tools meant to make AI safer — one that proves who wrote the text, one that flags when the text might be wrong — can work against each other when deployed together, because they both pull on the same underlying mechanism.</p>
+
+      <h2>Why it matters</h2>
+      <p>Two stories, one theme. MiniMax built a frontier model around the hardware restrictions: rather than fighting the constraint, it engineered for it. Chauhan and Bouchard found that two safety constraints — watermarking requirements and hallucination detection — can fight each other when deployed together without coordination. In both cases, the lesson is the same: systems designed independently, in response to different pressures, can collide in ways nobody planned for. The chip restrictions produced an unintended incentive to invest in Huawei-optimized architectures. The regulatory push for watermarking produced an unintended cost to reliability monitoring. Neither collision was malicious or even obvious in advance. Both are worth understanding before the systems scale further.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://venturebeat.com/technology/minimax-m4-is-here-a-new-frontier-model-optimized-for-non-nvidia-chips-with-open-weights-to-come">VentureBeat — MiniMax M4</a> ·
+        <a href="https://minimax.io/blog/m4">MiniMax blog</a> ·
+        <a href="https://braindetox.kr/en/posts/minimax_m4_million_token_multimodal_moe.html">MiniMax M4 specs</a> ·
+        <a href="https://www.siliconreport.com/minimax-m4-ties-kimi-k3-1-pro-at-under-half-the-task-cost">SiliconReport benchmarks</a> ·
+        <a href="https://www.opentrain.ai/papers/take-it-with-a-grain-of-salt-when-watermarking-undermines-uncertainty-quantifica--arxiv-2612.06243/">arXiv:2612.06243 (OpenTrain listing)</a> ·
+        <a href="https://www.usecarly.com/blog/ai-news-2026-12-08/">Carly AI news roundup Dec 8</a> ·
+        <a href="https://github.com/HuggerHustle/ai-radar/issues/401">HuggerHustle arXiv digest Dec 5</a> ·
+        <a href="https://github.com/datnguyenquy94/news-radar/issues/1329">news-radar arXiv digest Dec 9</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Token</div>
+        <div>The basic unit a language model works with — roughly a word, or a chunk of one. When a model "generates text," it's really picking tokens one at a time, each from a ranked list of candidates. Almost everything about how these models behave — including the watermarking and hallucination problems above — happens at this level of granularity.</div>
+      </div>
+      <dl>
+        <dt>Mixture of Experts (MoE)</dt>
+        <dd>An architecture where the model is split into many specialist sub-networks ("experts"), only a few of which activate for any given token. MiniMax M4's 2.74 trillion total parameters include only 66 billion active ones at any moment — which is why it can be frontier-class without requiring proportionally massive hardware.</dd>
+        <dt>Watermarking (LLM)</dt>
+        <dd>Subtly biasing which tokens a model picks during generation, in a way that leaves a statistical fingerprint. A detector holding the secret "key" can verify the text came from that model. Invisible to readers; detectable by the right tool.</dd>
+        <dt>Uncertainty quantification (UQ)</dt>
+        <dd>Methods for estimating how confident an AI's answer actually is, used to flag likely hallucinations. The most common approach: ask the same question multiple times and measure how consistent the answers are. High consistency → probably more reliable.</dd>
+        <dt>Calibration</dt>
+        <dd>How well a model's confidence score matches reality. A perfectly calibrated model that says "70% confident" should be right 70% of the time. Watermarking can break calibration by making the model's sampling look more uniform than it actually is.</dd>
+        <dt>Open weights</dt>
+        <dd>A model whose full parameter values are publicly downloadable, so anyone can run, modify, or study it — as opposed to a model only accessible through an API. MiniMax M4's weights are promised "soon" but aren't public yet.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>

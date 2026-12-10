@@ -1,5 +1,12 @@
 [
   {
+    "num": 191,
+    "date": "2026-12-10",
+    "slug": "issues/2026-12-10.html",
+    "title": "What the Stamp Costs",
+    "blurb": "MiniMax's M4 is a 2.74-trillion-parameter frontier model built for Huawei chips — topping the open-weight leaderboard despite US export restrictions; and a new paper finds that watermarking your AI output may quietly break the tool that tells you when to trust it."
+  },
+  {
     "num": 190,
     "date": "2026-12-09",
     "slug": "issues/2026-12-09.html",
