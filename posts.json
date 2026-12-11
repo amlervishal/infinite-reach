@@ -1,5 +1,12 @@
 [
   {
+    "num": 192,
+    "date": "2026-12-11",
+    "slug": "issues/2026-12-11.html",
+    "title": "Before the Walls Rise",
+    "blurb": "A $45 billion data center for Anthropic stalled in West Virginia over financing; and a NeurIPS Best Paper shows that a 14-billion-parameter model, trained one domain at a time, can outperform one that is 47 times larger."
+  },
+  {
     "num": 191,
     "date": "2026-12-10",
     "slug": "issues/2026-12-10.html",

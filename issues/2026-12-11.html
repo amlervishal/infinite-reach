@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №192 — Before the Walls Rise · Infinite Reach</title>
+  <meta name="description" content="A $45 billion data center for Anthropic stalled in West Virginia over financing; and a NeurIPS Best Paper shows that a 14-billion-parameter model, trained one domain at a time, can outperform one that is 47 times larger." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №192 &middot; Thursday, December 11, 2026</p>
+      <h1>Before the Walls Rise</h1>
+      <p>The AI infrastructure boom ran into a financing wall this week, as a $45 billion data center meant to power Anthropic's next models paused construction in West Virginia. Separately, a remarkable NeurIPS paper demonstrates that a 14-billion-parameter model — trained in the right order — can beat one that is 47 times its size.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Nscale, an Nvidia-backed data center operator, halted work at its Monarch Compute Campus in West Virginia — the site contracted to supply computing power for Anthropic's future models. The deal is worth roughly $45 billion in computing services, making it one of the largest AI infrastructure agreements ever signed. Nscale says it needs more time to arrange full financing after delays in securing a credit backstop with Nvidia and after shelving its own IPO. Anthropic reportedly has a walk-away clause if Nscale misses a February 2027 financing deadline. Shares of rival data center companies fell 2–5% on the news, and the broader Nasdaq dropped about 3%. The story isn't that AI is in trouble — it's that the financial plumbing for the next phase of AI is still being built, and it's harder than it looks.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Explore</span><span>Anthropic launched a public gallery for Claude tools and apps — anyone can browse, copy, or remix what other users have built, and eligible subscribers can claim a username and public profile. Think an app store for agent setups.</span></li>
+        <li><span class="tag tech">Claude Duet</span><span>Anthropic's AI-to-AI collaboration mode — where two Claude instances can review each other's work in real time — dropped its waitlist and opened to Pro/Max/Ultra subscribers in 150+ countries.</span></li>
+        <li><span class="tag tech">MiniMax M4</span><span>Chinese AI lab MiniMax released an open-weight model at 2.74 trillion total parameters with a one-million-token context window; built for Huawei chips, it tops several agentic benchmarks, extending a streak of frontier-class open models arriving from outside the US chipset ecosystem.</span></li>
+        <li><span class="tag money">Drug deal</span><span>Latent Labs signed a commercial partnership with AbbVie for its Latent-X3 antibody design model — one of the clearest signs yet that AI-designed drugs are entering the commercial pipeline, not just the research lab.</span></li>
+        <li><span class="tag tech">AlphaFold Kinome</span><span>Google DeepMind added kinase predictions to AlphaFold: 150 million predictions covering which chemical tags proteins receive across six species, all free for non-commercial research. Kinases are enzymes that control almost every cell process — a map of their targets is a map of disease.</span></li>
+        <li><span class="tag money">Market</span><span>AI infrastructure stocks fell sharply Thursday as the Nscale news crystallized investor worries about how the data-center buildout will be financed; CoreWeave, Nebius, and Iren fell 2–3% in premarket trading, while Nscale's backer Aker dropped 5%.</span></li>
+      </ul>
+
+      <h2>Paper, explained: when training order beats raw scale</h2>
+      <p class="kicker">Nemotron-Cascade: Scaling Cascaded Reinforcement Learning for General-Purpose Reasoning Models &middot; NVIDIA Research &middot; <a href="https://arxiv.org/abs/2512.13607">arXiv 2512.13607</a> &middot; NeurIPS 2026 Best Paper</p>
+
+      <p>A 14-billion-parameter model that outscores one with 671 billion parameters on the same benchmark. That was the headline result from Nemotron-Cascade, which won a Best Paper award at NeurIPS 2026 — the year's flagship machine-learning conference. The secret wasn't more compute or a bigger architecture. It was <em>training order</em>.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Building a reasoning model — one that can do math, write code, follow complex instructions, and behave safely — normally involves a process called reinforcement learning from human feedback (RLHF). The basic idea is that after a model is trained on text, you reward it for giving good answers and penalize it for bad ones. That reward signal slowly nudges the model toward better behavior.</p>
+
+      <p>The trouble is that "better" means different things in different domains. The signal that makes a model more helpful at conversation can interfere with the signal that makes it better at mathematics. The gradient that improves coding can conflict with the gradient that keeps the model's tone aligned with human preferences. When you pile all these objectives into one big RL training run, the signals compete with each other. The model makes progress on everything but excels at nothing, and the training process becomes unstable at scale. For years, the standard response was to use bigger models, which have enough capacity to absorb the conflicting pressures. The NVIDIA team asked a different question: what if we just stopped mixing everything together?</p>
+
+      <h3>How it works</h3>
+      <p>Think of training a world-class decathlete. You could try to improve them across all ten events at once — today's session mixes high jump, shot put, 1500 meters, and javelin, all shuffled together. Or you could master the high jump first, run a clean block of 100-meter practice once that's solid, then add pole vault, and so on — cascading through each discipline in sequence. By the time you compete, every skill has been reinforced without being diluted by the others.</p>
+
+      <p>That is the core idea behind Cascade RL. Rather than mixing all training objectives into a single RL run, the team trained through five domains in a fixed sequence: human-preference alignment first, then strict instruction following, then mathematical reasoning, then competitive programming, and finally software engineering tasks. Each stage begins where the last left off. The model's weights from stage three become the starting point for stage four. Nothing is discarded; each domain's signal is applied cleanly before the next one arrives.</p>
+
+      <p>What makes this more than just "train in stages" is two subtle decisions. First, the ordering matters — the team found that domains that build general reliability (like alignment) need to come before domains that require specific skills (like competitive coding). Get the order wrong and later stages degrade earlier ones instead of building on them. Second, each stage uses <em>on-policy</em> RL, meaning the model generates its own answers and learns from those answers, rather than imitating a fixed dataset. This keeps the training signal honest: the model only gets rewarded for things it can actually do, not things a bigger model could do.</p>
+
+      <h3>What they actually did</h3>
+      <p>The team built Nemotron-Cascade on top of an existing base model, applying the cascade training procedure. They measured performance on a battery of independent benchmarks across all five training domains. For the head-to-head comparison that made headlines, they ran both Nemotron-Cascade and DeepSeek-R1-0528 through LiveCodeBench — a competitive coding benchmark that tests whether a model can write correct solutions to real programming problems.</p>
+
+      <p>Nemotron-Cascade's 14-billion-parameter version scored 77.5% on LiveCodeBench v5 and 74.6% on v6. DeepSeek-R1-0528 — with 671 billion parameters, roughly 47 times larger — scored 74.8% and 73.3% on the same two versions. The smaller model won. The team also released Nemotron-Cascade 2, a 30-billion-parameter mixture-of-experts model (meaning only 3 billion parameters are active at any moment), which extends the approach with on-policy distillation from a larger teacher model during the cascade stages.</p>
+
+      <h3>What they found</h3>
+      <p>The results held across domains: Nemotron-Cascade matched or exceeded much larger models on instruction following, math benchmarks, and software engineering tasks — not just coding. The cascade approach also turned out to be remarkably stable to train. Because each stage's objective is well-defined and not competing with others, the training process didn't exhibit the instabilities that often crop up in large-scale RL runs where all objectives are mixed together. The team noted that the model was meaningfully better at resisting reward hacking — finding cheap tricks to score well without actually improving — because each stage's metric was precise enough that shortcuts were hard to exploit.</p>
+
+      <h3>The catch</h3>
+      <p>The cascade order that worked here (alignment → instruction → math → competitive programming → software engineering) was not derived from first principles; it was found by experimentation. The paper doesn't provide a general theory for why this order works better than another, so applying cascade RL to a new set of domains would require its own ordering experiments. The benchmark comparison is also limited to the domains the cascade was explicitly trained on — if you tested these models on tasks outside those five domains, the smaller model's advantage might disappear. And the paper demonstrates the approach up to 30 billion parameters; whether the cascade approach still wins as models scale to hundreds of billions, with many more domains, remains open.</p>
+
+      <p><strong>If you remember one thing:</strong> A model 47 times smaller beat the state of the art not by being smarter, but by learning in a smarter order — training one domain at a time, so each skill reinforces the next instead of fighting it.</p>
+
+      <!-- SVG: The five cascade stages, showing how each domain builds on the previous -->
+      <figure>
+        <svg viewBox="0 0 720 260" role="img" aria-label="Diagram showing five cascade RL training stages in sequence, with each stage building on the previous, ending in the final Nemotron-Cascade model">
+          <!-- Background -->
+          <rect width="720" height="260" fill="none"/>
+
+          <!-- Stage boxes -->
+          <!-- Stage 1: Alignment -->
+          <rect x="20" y="80" width="110" height="54" rx="6" fill="#D97757" opacity="0.18" stroke="#D97757" stroke-width="1.5"/>
+          <text x="75" y="102" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">Stage 1</text>
+          <text x="75" y="118" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Alignment</text>
+
+          <!-- Arrow -->
+          <line x1="130" y1="107" x2="152" y2="107" stroke="#D1CFC5" stroke-width="2"/>
+          <polygon points="152,103 160,107 152,111" fill="#D1CFC5"/>
+
+          <!-- Stage 2: Instruction Following -->
+          <rect x="160" y="80" width="110" height="54" rx="6" fill="#D97757" opacity="0.28" stroke="#D97757" stroke-width="1.5"/>
+          <text x="215" y="102" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">Stage 2</text>
+          <text x="215" y="118" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Instructions</text>
+
+          <!-- Arrow -->
+          <line x1="270" y1="107" x2="292" y2="107" stroke="#D1CFC5" stroke-width="2"/>
+          <polygon points="292,103 300,107 292,111" fill="#D1CFC5"/>
+
+          <!-- Stage 3: Math -->
+          <rect x="300" y="80" width="110" height="54" rx="6" fill="#D97757" opacity="0.40" stroke="#D97757" stroke-width="1.5"/>
+          <text x="355" y="102" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">Stage 3</text>
+          <text x="355" y="118" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Mathematics</text>
+
+          <!-- Arrow -->
+          <line x1="410" y1="107" x2="432" y2="107" stroke="#D1CFC5" stroke-width="2"/>
+          <polygon points="432,103 440,107 432,111" fill="#D1CFC5"/>
+
+          <!-- Stage 4: Competitive Programming -->
+          <rect x="440" y="80" width="110" height="54" rx="6" fill="#D97757" opacity="0.55" stroke="#D97757" stroke-width="1.5"/>
+          <text x="495" y="102" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">Stage 4</text>
+          <text x="495" y="118" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Competitive code</text>
+
+          <!-- Arrow -->
+          <line x1="550" y1="107" x2="572" y2="107" stroke="#D1CFC5" stroke-width="2"/>
+          <polygon points="572,103 580,107 572,111" fill="#D1CFC5"/>
+
+          <!-- Stage 5: Software Engineering -->
+          <rect x="580" y="80" width="110" height="54" rx="6" fill="#D97757" opacity="0.80" stroke="#D97757" stroke-width="1.5"/>
+          <text x="635" y="102" font-family="system-ui" font-size="11" fill="#141413" text-anchor="middle" font-weight="600">Stage 5</text>
+          <text x="635" y="118" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Software eng.</text>
+
+          <!-- Label above: Cascade RL -->
+          <text x="360" y="52" font-family="ui-serif" font-size="13" fill="#141413" text-anchor="middle" font-weight="600">Cascade RL: five stages in sequence</text>
+          <text x="360" y="68" font-family="system-ui" font-size="10" fill="#87867F" text-anchor="middle">Each stage trains one domain; next stage inherits the full model</text>
+
+          <!-- Result comparison below -->
+          <line x1="40" y1="155" x2="680" y2="155" stroke="#D1CFC5" stroke-width="1"/>
+
+          <!-- Bar chart: LiveCodeBench v5 -->
+          <text x="40" y="175" font-family="system-ui" font-size="10" fill="#87867F">LiveCodeBench v5 score</text>
+
+          <!-- DeepSeek-R1-0528: 74.8% — 671B params -->
+          <rect x="40" y="183" width="300" height="18" rx="3" fill="#D1CFC5"/>
+          <text x="346" y="196" font-family="ui-monospace" font-size="10" fill="#87867F" text-anchor="end">DeepSeek-R1 (671B) · 74.8%</text>
+
+          <!-- Nemotron-Cascade: 77.5% — 14B params -->
+          <rect x="40" y="207" width="310" height="18" rx="3" fill="#D97757" opacity="0.7"/>
+          <text x="356" y="220" font-family="ui-monospace" font-size="10" fill="#D97757" text-anchor="end">Nemotron-Cascade (14B) · 77.5%</text>
+
+          <text x="40" y="246" font-family="system-ui" font-size="10" fill="#87867F">Model sizes differ by 47×. The smaller model wins.</text>
+        </svg>
+        <figcaption>Cascade RL trains through five domains in sequence (top). Each stage's weights carry forward intact, so later domains build on earlier ones rather than competing with them. The result (bottom): a 14-billion-parameter model edges out one 47 times its size on a competitive coding benchmark.</figcaption>
+      </figure>
+
+      <h2>From the people we follow</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Boris Cherny</span><span>Claude Code 2.1.341 shipped this week with faster context compaction, stronger sandbox isolation, and reliability fixes — the creator of Claude Code hasn't written a line of code by hand in roughly eight months, and his tool keeps getting harder to put down. <a href="https://code.claude.com/docs/en/changelog">changelog</a></span></li>
+        <li><span class="tag tech">Karpathy</span><span>His autoresearch project — a loop where an AI agent runs hundreds of overnight training experiments on small language models and keeps only the ones that actually improve results — was open-sourced in March; this week Simon Willison logged a new community fork adapting the pattern to agent optimization rather than model training. <a href="https://github.com/karpathy/autoresearch">github.com/karpathy/autoresearch</a></span></li>
+      </ul>
+
+      <h2>Why it matters</h2>
+      <p>Two stories this week point in the same direction from opposite ends. The Nscale pause shows that the AI industry's appetite for compute is running ahead of the financial infrastructure needed to build it — the imagined data centers are vast, but the capital markets for them are still being assembled. The Nemotron-Cascade paper shows that clever training can extract far more from existing hardware than brute-scale alone. If that result holds as it generalizes, the insatiable demand for ever-larger clusters may ease slightly, buying time for the financial plumbing to catch up. The deepest question both stories raise is the same: what is actually the bottleneck? Right now, money, construction, and training efficiency are all competing for that title simultaneously.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://www.bloomberg.com/news/articles/2026-12-09/nscale-pauses-construction-of-a-major-data-center-for-anthropic">Bloomberg — Nscale pauses Anthropic data center</a> ·
+        <a href="https://www.siliconrepublic.com/business/nscale-halts-data-centre-build-for-anthropic-amid-cash-troubles">Silicon Republic — Nscale cash troubles</a> ·
+        <a href="https://9to5mac.com/2026/12/09/anthropic-launches-explore-for-sharing-claude-tools-at-work/">9to5Mac — Anthropic Explore launch</a> ·
+        <a href="https://xda-developers.com/you-no-longer-have-to-wait-for-claude-duet-as-anthropic-expands-access">XDA — Claude Duet expansion</a> ·
+        <a href="https://arxiv.org/abs/2512.13607">arXiv — Nemotron-Cascade paper</a> ·
+        <a href="https://blog.neurips.cc/2026/12/08/neurips-2026-best-paper-awards/">NeurIPS 2026 Best Paper Awards</a> ·
+        <a href="https://cryptobriefing.com/nvidia-open-models-neurips-2026/">CryptoBriefing — Nvidia at NeurIPS 2026</a> ·
+        <a href="https://www.cnbc.com/2026/12/10/stock-market-today-live-updates.html">CNBC — Market sell-off Dec 10</a> ·
+        <a href="https://github.com/karpathy/autoresearch">GitHub — karpathy/autoresearch</a> ·
+        <a href="https://en.wikipedia.org/wiki/Nscale">Wikipedia — Nscale</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Cascade</div>
+        <div>In machine learning, a cascade is a sequence of steps where each one starts where the last ended — like a waterfall where each pool feeds the next. In Nemotron-Cascade, it means training on one skill, locking in those gains, then training on the next skill, rather than juggling all skills at once.</div>
+      </div>
+      <dl>
+        <dt>Reinforcement learning (RL)</dt>
+        <dd>A training method where a model gets rewarded for good answers and penalized for bad ones, gradually nudging its behavior in the right direction — the same general logic as how you'd train a dog, but applied to billions of numerical weights.</dd>
+        <dt>Parameters</dt>
+        <dd>The numerical values inside a model that encode what it has learned. More parameters generally means more capacity, but Nemotron-Cascade shows that training efficiency can more than compensate for a 47-fold size disadvantage.</dd>
+        <dt>LiveCodeBench</dt>
+        <dd>An independent benchmark that tests whether a model can write correct solutions to real competitive-programming problems — problems drawn from recent contests, so the model can't have memorized the answers during training.</dd>
+        <dt>Mixture-of-experts (MoE)</dt>
+        <dd>A model architecture where only a fraction of the total parameters are active on any given input — like a large team where only the relevant specialists show up for each meeting. Nemotron-Cascade 2 is a 30B MoE with 3B active parameters, meaning each query uses a tenth of the model's total capacity.</dd>
+        <dt>Neocloud</dt>
+        <dd>A data center company that buys or leases high-end AI chips and rents them out to AI labs and companies that need computing power but don't want to build their own facilities. Nscale is a neocloud; so are CoreWeave and Nebius.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
