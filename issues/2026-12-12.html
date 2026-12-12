@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №193 — One Thing at a Time · Infinite Reach</title>
+  <meta name="description" content="OpenAI's new flagship arrives with a day of autonomous memory, and Anthropic's work agent reaches 150 countries — all in a week when a research paper showed that training a 14-billion-parameter model one domain at a time lets it outcode a rival 47 times its size." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №193 &middot; Saturday, December 12, 2026</p>
+      <h1>One Thing at a Time</h1>
+      <p>OpenAI's new flagship arrives with a full day of autonomous memory, and Anthropic sent its proactive work agent to 150 countries — all in a week when a research paper showed that the route to a sharper, leaner model might simply be doing one thing well before moving to the next.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>OpenAI launched <strong>GPT-6.3 Astra</strong> on Thursday, replacing GPT-6.2 Astra after just weeks on the market following widespread user complaints about capability regressions. The headline new feature is <strong>Persistent mode</strong> — the model works autonomously on a single task for up to 24 hours, checking in when it needs a decision and picking back up when you've made one. It processes live audio and video natively, not from still frames or transcripts. All Plus, Pro, Business, Edu, and Enterprise subscribers got immediate access, with usage limits tripled compared to GPT-6.2. The developer rate is $8 per million input tokens and $40 per million output tokens. OpenAI's own safety evaluation gave the model a "Critical" cybersecurity risk rating — the same as its predecessor — and "High" ratings for bioweapons risk and AI self-improvement capability; the company says countermeasures are deployed for each.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Agents</span><span>Anthropic lifted the waitlist on <strong>Claude Duet</strong>, its proactive background work agent, expanding it to 150+ countries for all Pro, Max, Ultra, and Team subscribers at no extra charge. Built on Claude Opus 5.5 and drawing on 15,000+ connectors, Duet manages tasks, monitors inboxes, and files work without being prompted. <a href="https://siliconangle.com/2026/12/10/anthropics-claude-duet-ai-agent-for-work-leaves-research-preview-and-drops-its-waitlist/">SiliconAngle</a></span></li>
+        <li><span class="tag policy">Cyberattack</span><span>AI-assisted fraudsters hit unemployment insurance systems in at least <strong>17 US states</strong> this week; Maryland's BEACON portal was taken offline December 10 after attackers filed benefit claims under deceased people's identities. The FBI and DHS are investigating. <a href="https://wjla.com/news/local/maryland-among-at-least-17-states-hit-by-ai-attacks-on-unemployment-systems-ap-says">AP / WJLA</a></span></li>
+        <li><span class="tag tech">Open weights</span><span><strong>FM-Pochi-32B</strong>, a 32-billion-parameter math model from Fields Model org, claims an IMO 2026 bronze equivalent (21/42 on official problems, 30/42 on IMO 2025) and was released fully open — weights, training data, and code all under CC BY 4.0. <a href="https://huggingface.co/fieldsmodelorg/FM-Pochi-32B">Hugging Face</a></span></li>
+        <li><span class="tag policy">Governance</span><span>The White House is reviewing a proposal for an <strong>industry-funded AI safety institute</strong> to replace or augment the NIST-housed one — supporters say it ensures sustained budget; critics say it trades independence for funding.</span></li>
+      </ul>
+
+      <!-- CENTERPIECE: ~600 words. -->
+      <h2>Paper, explained: training one skill at a time</h2>
+      <p class="kicker">Nemotron-Cascade: Scaling Cascaded Reinforcement Learning for General-Purpose Reasoning Models &middot; NVIDIA Research &middot; <a href="https://arxiv.org/abs/2512.13607">arXiv 2512.13607</a> &middot; NeurIPS 2026 Oral</p>
+
+      <p>At NeurIPS this year, NVIDIA's Nemotron team presented a result that made a lot of people look twice: a 14-billion-parameter model that outperforms a 671-billion-parameter rival on coding benchmarks. The larger model is DeepSeek-R1-0528 — the same model the smaller one learned from.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>When you train a language model to be broadly capable — helpful in conversation, good at maths, strong at coding, able to handle real software projects — you have a sequencing problem. The standard approach is to do it all at once: mix the objectives together and hope the model learns to balance them. The trouble is that the reward signals conflict. Training harder on maths can quietly erode coding performance, and vice versa. Training harder on instruction-following can degrade both. This "domain interference" is well known but poorly solved; most labs compensate by throwing more compute at it. The Nemotron team asked a different question: what if you don't train everything at the same time?</p>
+
+      <h3>How it works</h3>
+      <p>The analogy that fits best is learning to cook. A culinary school that teaches knife skills, sauce-making, pastry, and meat cookery all in the same week tends to produce confused students. A school that runs them in sequence — knife skills first, because everything else builds on control and precision; sauces next, which build on heat management already learned; pastry after that, which requires a stable foundation — tends to produce chefs who actually know what they're doing before the next subject begins. The model is the student, and each reinforcement learning stage is a new cooking class.</p>
+
+      <p>The Nemotron pipeline is called <em>cascaded RL</em>: the output of each stage flows directly into the next, like water over a series of steps. The chain runs in this order: supervised fine-tuning (SFT) on examples generated by a large teacher model; then human-feedback alignment (RLHF); then instruction-following RL; then maths RL; then coding RL; then software-engineering RL. Each RL stage uses reinforcement learning — the model attempts tasks in that domain, receives scores, and adjusts its weights — and only the next stage begins once that one has settled. The rule is simple: the model never learns coding before it has learned maths, and never attempts software engineering before it has learned to code. The cascade preserves each domain's gains instead of letting later training undo them.</p>
+
+      <h3>What they actually did</h3>
+      <p>The team started from NVIDIA's Qwen3-14B base model. For the SFT stage, they curated training examples using DeepSeek-R1-0528 (671 billion parameters) as the teacher — essentially, the small model spent its early training reading work produced by a model 47 times its size. After SFT, they ran five reinforcement learning stages in sequence: human feedback alignment, instruction-following RL, maths RL, coding RL, and software-engineering RL. The final model is Nemotron-Cascade-14B-Thinking. They evaluated it on LiveCodeBench v5 and v6, standard competitive coding benchmarks used consistently across labs.</p>
+
+      <h3>What they found</h3>
+      <p>The student surpassed the teacher. On LiveCodeBench v5, Nemotron-Cascade-14B scored <strong>77.5</strong> against DeepSeek-R1-0528's 74.8. On LiveCodeBench v6, it scored <strong>74.6</strong> against the teacher's 73.3. Those margins are not enormous, but the size ratio is striking: 14 billion parameters beating 671 billion on the same test, using data the larger model generated. The gap suggests that how you train matters as much as how much you train.</p>
+
+      <h3>The catch</h3>
+      <p>Sequential training creates its own problem: each new RL stage can cause regression in earlier ones. After coding RL, some of the mathematical ability gained in maths RL quietly degrades — the later training partially overwrites what the earlier training built. The authors document this honestly, calling it the cascade's main limitation. They've already published a follow-up (Nemotron-Cascade 2, arXiv 2603.19220) with multi-domain on-policy distillation designed to recover those losses. The results here are also primarily measured on coding benchmarks; how the approach generalises to open-ended reasoning or other domains is an open question. And the full pipeline depends on having a very large teacher model to generate the SFT data — not every team has one available.</p>
+
+      <p><strong>If you remember one thing:</strong> Training a small model on one skill at a time, in the right order, can produce a compact model that outperforms one more than forty times its size — sequencing matters as much as scale.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 240" role="img" aria-label="Nemotron-Cascade pipeline and LiveCodeBench benchmark comparison">
+
+          <!-- Section header -->
+          <text x="10" y="18" font-family="ui-serif,serif" font-size="12" font-weight="600" fill="#141413">The cascade RL pipeline</text>
+
+          <!-- SFT box -->
+          <rect x="10" y="26" width="88" height="40" rx="5" fill="#D97757"/>
+          <text x="54" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#fff" font-weight="700">SFT</text>
+          <text x="54" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#fff" opacity="0.9">671B teacher data</text>
+
+          <path d="M98 46 L112 46" stroke="#87867F" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+          <defs><marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><polygon points="0,0 6,3 0,6" fill="#87867F"/></marker></defs>
+
+          <!-- RLHF -->
+          <rect x="112" y="26" width="88" height="40" rx="5" fill="#788C5D"/>
+          <text x="156" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#fff" font-weight="700">RLHF</text>
+          <text x="156" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#fff" opacity="0.9">human feedback</text>
+
+          <path d="M200 46 L214 46" stroke="#87867F" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+          <!-- IF-RL -->
+          <rect x="214" y="26" width="88" height="40" rx="5" fill="#788C5D"/>
+          <text x="258" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#fff" font-weight="700">IF-RL</text>
+          <text x="258" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#fff" opacity="0.9">instructions</text>
+
+          <path d="M302 46 L316 46" stroke="#87867F" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+          <!-- Math-RL -->
+          <rect x="316" y="26" width="88" height="40" rx="5" fill="#788C5D"/>
+          <text x="360" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#fff" font-weight="700">Math-RL</text>
+          <text x="360" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#fff" opacity="0.9">mathematics</text>
+
+          <path d="M404 46 L418 46" stroke="#87867F" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+          <!-- Code-RL -->
+          <rect x="418" y="26" width="88" height="40" rx="5" fill="#788C5D"/>
+          <text x="462" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#fff" font-weight="700">Code-RL</text>
+          <text x="462" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#fff" opacity="0.9">coding</text>
+
+          <path d="M506 46 L520 46" stroke="#87867F" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+          <!-- SWE-RL -->
+          <rect x="520" y="26" width="88" height="40" rx="5" fill="#6A8CAF"/>
+          <text x="564" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#fff" font-weight="700">SWE-RL</text>
+          <text x="564" y="57" text-anchor="middle" font-family="system-ui,sans-serif" font-size="8.5" fill="#fff" opacity="0.9">software eng.</text>
+
+          <path d="M608 46 L622 46" stroke="#6A8CAF" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+          <rect x="624" y="30" width="84" height="32" rx="5" fill="#6A8CAF" opacity="0.15" stroke="#6A8CAF" stroke-width="1"/>
+          <text x="666" y="44" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" fill="#6A8CAF" font-weight="700">Nemotron</text>
+          <text x="666" y="56" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#6A8CAF">Cascade 14B</text>
+
+          <!-- Caption under pipeline -->
+          <text x="10" y="80" font-family="system-ui,sans-serif" font-size="9" fill="#87867F">Starting point: Qwen3-14B base. Each stage hands a specialised model to the next — no domain trains in parallel.</text>
+
+          <!-- Divider -->
+          <line x1="10" y1="93" x2="710" y2="93" stroke="#D1CFC5" stroke-width="1"/>
+
+          <!-- Benchmark section header -->
+          <text x="10" y="112" font-family="ui-serif,serif" font-size="12" font-weight="600" fill="#141413">LiveCodeBench scores — 14B vs 671B</text>
+
+          <!-- Legend -->
+          <rect x="10" y="118" width="10" height="10" rx="2" fill="#6A8CAF"/>
+          <text x="25" y="127" font-family="system-ui,sans-serif" font-size="9" fill="#141413">Nemotron-Cascade 14B</text>
+          <rect x="160" y="118" width="10" height="10" rx="2" fill="#D1CFC5" stroke="#87867F" stroke-width="0.8"/>
+          <text x="175" y="127" font-family="system-ui,sans-serif" font-size="9" fill="#141413">DeepSeek-R1-0528 (671B)</text>
+
+          <!-- v5 label -->
+          <text x="10" y="150" font-family="system-ui,sans-serif" font-size="10" fill="#87867F" font-weight="600">v5</text>
+          <!-- scale: 65–80 → 0–280px; each point = 18.67px -->
+          <!-- Nemotron 77.5 → (77.5-65)*18.67 = 237px -->
+          <rect x="28" y="137" width="237" height="20" rx="3" fill="#6A8CAF" opacity="0.85"/>
+          <text x="270" y="151" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="700">77.5</text>
+
+          <!-- DeepSeek 74.8 → (74.8-65)*18.67 = 183px -->
+          <rect x="28" y="161" width="183" height="20" rx="3" fill="#D1CFC5" stroke="#87867F" stroke-width="0.5"/>
+          <text x="216" y="175" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="700">74.8</text>
+
+          <!-- v6 label — start at x=380 -->
+          <text x="380" y="150" font-family="system-ui,sans-serif" font-size="10" fill="#87867F" font-weight="600">v6</text>
+          <!-- Nemotron 74.6 → (74.6-65)*18.67 = 179px -->
+          <rect x="398" y="137" width="179" height="20" rx="3" fill="#6A8CAF" opacity="0.85"/>
+          <text x="582" y="151" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="700">74.6</text>
+
+          <!-- DeepSeek 73.3 → (73.3-65)*18.67 = 155px -->
+          <rect x="398" y="161" width="155" height="20" rx="3" fill="#D1CFC5" stroke="#87867F" stroke-width="0.5"/>
+          <text x="558" y="175" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="700">73.3</text>
+
+          <!-- Scale note -->
+          <text x="10" y="200" font-family="system-ui,sans-serif" font-size="9" fill="#87867F">Scale starts at 65, not 0, to show the gap. The 671B model supplied Nemotron-Cascade's training data.</text>
+          <text x="10" y="213" font-family="system-ui,sans-serif" font-size="9" fill="#87867F" font-style="italic">Source: arXiv 2512.13607 · NVIDIA Research · NeurIPS 2026</text>
+        </svg>
+        <figcaption>Top: the six-stage cascade RL pipeline. Each stage specialises the model in one domain before the next begins — SFT draws on a 671B teacher, then five RL stages follow in sequence. Bottom: on LiveCodeBench v5 and v6, the 14B Nemotron-Cascade model outscores the 671B DeepSeek-R1-0528 that taught it.</figcaption>
+      </figure>
+
+      <h2>From the people we follow</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Dwarkesh</span><span>A new episode of the Dwarkesh Podcast pairs <strong>Daniel Kokotajlo</strong> (AI Futures Project, author of the AI 2027 scenario) and <strong>Ege Erdil</strong> (Google DeepMind) on whether an intelligence explosion could arrive before 2029, what a US–China coordination deal could actually look like, and whether anyone would honour it. One of the most direct conversations yet on the question everyone in the field is quietly asking. <a href="https://dwarkesh.com/p/daniel-kokotajlo-ege-erdil">dwarkesh.com</a></span></li>
+      </ul>
+
+      <h2>Why it matters</h2>
+      <p>Two things happened this week in quick succession: a new AI flagship launched with the ability to work for a full day without you, and AI-generated fraud hit unemployment offices in 17 states simultaneously. Both are products of the same acceleration — models that are faster, cheaper, and more capable arriving in rapid succession and immediately being deployed for both legitimate and malicious purposes, often by people who had nothing to do with building them. Meanwhile, the Nemotron-Cascade result sits quietly next to both: a 14-billion-parameter model, trained thoughtfully in sequence, outperforming a 671-billion-parameter rival on the task it was most carefully prepared for. That doesn't mean small models are always better, or that compute doesn't matter. It means that careful engineering — in this case, just deciding what order to teach things — is still a lever that hasn't been fully pulled. At a moment when the arms race between labs is driving enormous resource consumption, that's worth noticing.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://finance.yahoo.com/technology/article/openai-launches-gpt-63-astra-following-criticisms-of-prior-ai-model-212237182.html">Yahoo Finance — GPT-6.3 Astra</a> ·
+        <a href="https://fortune.com/2026/12/11/openai-launches-new-frontier-model-gpt-6-3-ceo-sam-altman-says-it-is-not/">Fortune — GPT-6.3</a> ·
+        <a href="https://9to5mac.com/2026/12/11/openai-gpt-6-3-astra-announcement/">9to5Mac — GPT-6.3 Astra</a> ·
+        <a href="https://siliconangle.com/2026/12/10/anthropics-claude-duet-ai-agent-for-work-leaves-research-preview-and-drops-its-waitlist/">SiliconAngle — Claude Duet GA</a> ·
+        <a href="https://9to5mac.com/2026/12/10/claude-duet-drops-waitlist-expands-to-more-than-150-countries">9to5Mac — Claude Duet 150 countries</a> ·
+        <a href="https://wjla.com/news/local/maryland-among-at-least-17-states-hit-by-ai-attacks-on-unemployment-systems-ap-says">AP/WJLA — 17-state cyberattacks</a> ·
+        <a href="https://www.govtech.com/security/report-ai-powered-cyber-attacks-hit-employment-systems-in-17-states">GovTech — cyberattacks</a> ·
+        <a href="https://huggingface.co/fieldsmodelorg/FM-Pochi-32B">Hugging Face — FM-Pochi-32B</a> ·
+        <a href="https://arxiv.org/abs/2612.17241">arXiv — FM-Pochi paper</a> ·
+        <a href="https://arxiv.org/abs/2512.13607">arXiv — Nemotron-Cascade</a> ·
+        <a href="https://research.nvidia.com/labs/nemotron/nemotron-cascade">NVIDIA Research — Nemotron-Cascade</a> ·
+        <a href="https://neurips.cc/virtual/2026/oral/155023">NeurIPS 2026 oral</a> ·
+        <a href="https://dwarkesh.com/p/daniel-kokotajlo-ege-erdil">Dwarkesh Podcast — Kokotajlo &amp; Erdil</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Cascade</div>
+        <div>In machine learning, a cascade is a pipeline where each stage's output becomes the next stage's input — like water over a series of steps, each one building on the last. In Nemotron-Cascade, it means six sequential training stages, each one specialising the model in a new domain before the next begins.</div>
+      </div>
+      <dl>
+        <dt>Reinforcement learning (RL)</dt><dd>A training method where the model tries something, receives a score, and updates to do better. Unlike supervised learning (copying examples), RL learns from trial and feedback — closer to how a person learns to play chess than how they learn vocabulary.</dd>
+        <dt>Domain interference</dt><dd>When training on one skill quietly undermines another. Training a model harder on maths can degrade its coding ability because the two tasks pull the model's weights in conflicting directions. Cascade RL sidesteps this by never training two domains at the same time.</dd>
+        <dt>SFT (supervised fine-tuning)</dt><dd>Taking a base model and training it on a curated set of examples — a human, or a larger model, provides the right answers and the student model learns to match them. It is usually the first stage in post-training pipelines.</dd>
+        <dt>Parameters</dt><dd>The numerical "dials" inside a neural network — the numbers that get adjusted during training. More parameters generally means more capacity, but also more compute to run. Nemotron-Cascade has 14 billion; DeepSeek-R1-0528 has 671 billion.</dd>
+        <dt>Persistent mode</dt><dd>A new feature in GPT-6.3 Astra: the model works on a task autonomously for up to 24 hours, pausing to check in when it needs a decision. Rather than answering a question and stopping, it can run a long project — writing code, testing it, filing a report — while you do something else.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>

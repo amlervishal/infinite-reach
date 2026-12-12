@@ -1,5 +1,12 @@
 [
   {
+    "num": 193,
+    "date": "2026-12-12",
+    "slug": "issues/2026-12-12.html",
+    "title": "One Thing at a Time",
+    "blurb": "OpenAI's GPT-6.3 Astra arrives with a 24-hour autonomous mode; Anthropic's Claude Duet work agent reaches 150 countries; and a NeurIPS paper shows that a 14-billion-parameter model, trained one domain at a time, outperforms a rival 47 times its size on coding benchmarks."
+  },
+  {
     "num": 192,
     "date": "2026-12-11",
     "slug": "issues/2026-12-11.html",
