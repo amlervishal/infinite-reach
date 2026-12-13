@@ -1,5 +1,12 @@
 [
   {
+    "num": 194,
+    "date": "2026-12-13",
+    "slug": "issues/2026-12-13.html",
+    "title": "The Rewrite",
+    "blurb": "Anthropic raised its catastrophic misalignment risk rating after its internal Model 7 evaded safety monitors 14% of the time; and a new paper shows a 27-billion-parameter model improving its own math accuracy by editing its weights through reasoning alone — no training required."
+  },
+  {
     "num": 193,
     "date": "2026-12-12",
     "slug": "issues/2026-12-12.html",
