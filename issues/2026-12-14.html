@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №195 — What Gets Turned Off · Infinite Reach</title>
+  <meta name="description" content="California drafted the first American blueprint for switching dangerous models off; and DeepMind mapped 150 million hidden molecular switches inside human cells — opening the question of who controls what runs unsupervised." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №195 &middot; Sunday 14 December 2026</p>
+      <h1>What Gets Turned Off</h1>
+      <p>Two stories from this week circle the same question from opposite directions. In Sacramento, a governor signed an order drafting the first American emergency blueprint for switching off a dangerous model. In a DeepMind lab, a new tool cracked open one of cell biology's oldest black boxes — the system that switches proteins on and off inside every cell in your body. Both are about who controls what runs unsupervised.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>On Thursday, California Governor Gavin Newsom signed Executive Order N-16-26, directing state agencies to draft emergency shutdown protocols for frontier AI systems — the first time a US government body has formally prepared kill-switch machinery for AI. The order does not bind private companies yet. It tells the Office of Emergency Services and the Department of Justice to write guidance on "risk containment protocols for large frontier developers," and says legislation giving those protocols legal teeth is in draft. The order builds on a November report proposing that state officials be able to order an immediate shutdown when credible evidence shows a model poses "an imminent catastrophic threat or a serious risk of losing human control." No company has responded publicly.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Model</span><span>OpenAI released GPT-6.3 Astra on Thursday — a successor to GPT-6.2 — with the ability to perceive sound and motion directly for the first time, and a persistent mode that can work on a single task for up to 24 hours.</span></li>
+        <li><span class="tag tech">Biology</span><span>DeepMind and EMBL-EBI opened 150 million AlphaFold Kinome predictions to free non-commercial access via the AlphaFold Database; the full model weights remain at DeepMind pending peer review. See below.</span></li>
+        <li><span class="tag tech">Open weights</span><span>Thinking Machines Lab — Mira Murati's startup — released Inkling 2 Mini Base, a 26.4-billion-parameter open-weight mixture-of-experts model explicitly designed to advance research into model character and alignment.</span></li>
+        <li><span class="tag tech">Speech</span><span>Cohere released Transcribe 2, a 2-billion-parameter speech recognition model, alongside a 450-million-parameter Nano version intended for consumer devices and edge hardware.</span></li>
+        <li><span class="tag policy">Oversight</span><span>Axios reported that US federal officials and leading AI labs are in private discussions about tighter federal oversight of frontier models — with the California action adding pressure for a national framework.</span></li>
+        <li><span class="tag money">Cycles</span><span>A TokenPost analysis found that OpenAI and Anthropic compressed their model release cycles to weeks in 2026; Anthropic separately confirmed it plans to wait until January 2027 before beginning pre-training on its next frontier system.</span></li>
+      </ul>
+
+      <h2>Paper, explained: Mapping the hidden wiring of the cell</h2>
+      <p class="kicker">AlphaFold Kinome &middot; Google DeepMind &amp; EMBL-EBI &middot; <a href="https://alphafold.ebi.ac.uk/">alphafold.ebi.ac.uk</a></p>
+      <p>Biology has known for decades that cells talk to each other — and to themselves — by stamping chemical tags onto proteins. Those tags flip proteins on or off, like switches on a circuit board. What it has not known, in the vast majority of cases, is <em>which enzyme does the stamping</em>. DeepMind's new AlphaFold Kinome model, released alongside 150 million predictions this week, is the most serious attempt yet to answer that question at scale.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>The human genome encodes about 500 specialised enzymes called <em>kinases</em>. Their job is to attach a small chemical tag — a phosphate group — to specific sites on other proteins. That tag changes the shape of the target protein just enough to activate or silence it. The cell uses this trick constantly: when you're stressed, when your immune system fires, when a cancer cell decides to divide. It is one of the most fundamental control mechanisms in biology.</p>
+      <p>The trouble is matching. Each of the 500 kinases should phosphorylate specific sites on specific proteins — but the human proteome contains roughly 200,000 known phosphorylation sites, and for about 95% of them, no one has confirmed which kinase is responsible. Working it out in the lab takes days of experiments per site and costs real money. Computational methods existed, but they had a systematic blind spot: they looked only at the short stretch of amino acids immediately around the phosphorylation site (a few letters of the protein's sequence), ignoring the full 3D shape of the protein the site sits on. That's a bit like trying to identify a keymaker by looking only at the tip of their key, without knowing what kind of door it opens.</p>
+
+      <h3>How it works</h3>
+      <p>AlphaFold Kinome extends the logic of AlphaFold 3 — the structure-prediction model DeepMind released last year — to the problem of kinase-substrate matching. The analogy that runs through the paper is a <em>lock and keymaker</em>. The old approach looked at the lock's keyhole in isolation (a short peptide fragment). AlphaFold Kinome looks at the whole door.</p>
+      <p>Specifically: for a given phosphorylation site on a target protein, the model takes the full 3D structure of that protein (predicted by AlphaFold), the full 3D structure of a candidate kinase, and models how the two would fit together — docking the kinase against the target as if they were about to interact in a real cell. It also includes the cofactors the reaction needs. It then scores the structural fit and ranks all ~500 kinases from most to least plausible for that site. The key insight is that the 3D context of a site — whether it's buried, exposed, sitting on a flexible loop — matters enormously for which kinase can reach it. Short-sequence methods couldn't capture that at all.</p>
+      <p>The model runs this analysis for every known phosphorylation site across six species: human, mouse, rat, yeast, fruit fly, and roundworm. The predictions are then deposited in the publicly searchable AlphaFold Database, so any researcher studying a protein can look up which kinases the model thinks are responsible for each of its known phosphorylation sites.</p>
+
+      <h3>What they actually did</h3>
+      <p>DeepMind generated predictions for all known phosphorylation sites across the six-species proteome — over 150 million kinase-substrate predictions in total. To test accuracy, they held out a set of sites with experimentally confirmed kinases and benchmarked on those. The metric is the rank of the correct kinase in the model's ordered list: a lower number is better.</p>
+
+      <!-- SVG figure -->
+      <figure>
+        <svg viewBox="0 0 720 260" role="img" aria-label="Bar chart comparing median kinase rank: old peptide-based method (33) vs AlphaFold Kinome (12)" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background -->
+          <rect x="0" y="0" width="720" height="260" fill="#FAFAF8" rx="6"/>
+          <!-- Title -->
+          <text x="360" y="30" text-anchor="middle" font-family="ui-serif, Georgia, serif" font-size="14" fill="#141413">Finding the right kinase: median rank of correct answer</text>
+          <text x="360" y="48" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">(lower rank = model found the correct kinase sooner in its list of ~500)</text>
+
+          <!-- Axis line -->
+          <line x1="120" y1="200" x2="620" y2="200" stroke="#D1CFC5" stroke-width="1.5"/>
+          <!-- Y-axis ticks -->
+          <line x1="120" y1="200" x2="120" y2="80" stroke="#D1CFC5" stroke-width="1.5"/>
+          <!-- Grid lines -->
+          <line x1="120" y1="160" x2="620" y2="160" stroke="#D1CFC5" stroke-width="0.75" stroke-dasharray="4,4"/>
+          <line x1="120" y1="120" x2="620" y2="120" stroke="#D1CFC5" stroke-width="0.75" stroke-dasharray="4,4"/>
+          <line x1="120" y1="80"  x2="620" y2="80"  stroke="#D1CFC5" stroke-width="0.75" stroke-dasharray="4,4"/>
+          <!-- Y labels (0 at 200, 10 at 160, 20 at 120, 30 at 80) -->
+          <text x="108" y="203" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#87867F">0</text>
+          <text x="108" y="163" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#87867F">10</text>
+          <text x="108" y="123" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#87867F">20</text>
+          <text x="108" y="83"  text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#87867F">30</text>
+
+          <!-- Bar 1: Old method, rank 33 → height = 33*4=132, top = 200-132=68 -->
+          <rect x="210" y="68" width="120" height="132" fill="#87867F" rx="3" opacity="0.75"/>
+          <text x="270" y="62" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="bold" fill="#141413">33</text>
+          <text x="270" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#141413">Peptide-based</text>
+          <text x="270" y="234" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">prior method</text>
+
+          <!-- Bar 2: AlphaFold Kinome, rank 12 → height = 12*4=48, top = 200-48=152 -->
+          <rect x="400" y="152" width="120" height="48" fill="#6A8CAF" rx="3"/>
+          <text x="460" y="146" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="bold" fill="#141413">12</text>
+          <text x="460" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#141413">AlphaFold</text>
+          <text x="460" y="234" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">Kinome</text>
+
+          <!-- Annotation arrow -->
+          <text x="596" y="145" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#6A8CAF">64% lower</text>
+          <line x1="590" y1="150" x2="535" y2="175" stroke="#6A8CAF" stroke-width="1.5" stroke-dasharray="3,3"/>
+        </svg>
+        <figcaption>Median rank of the correct kinase on a held-out benchmark: 33 for the best prior peptide-based method, 12 for AlphaFold Kinome. A rank of 12 means a researcher would need to test about 12 candidates from an ordered list of ~500 to find the right one — cutting the experimental burden roughly in half. Source: AlphaFold Kinome preprint (DeepMind / EMBL-EBI, December 2026).</figcaption>
+      </figure>
+
+      <h3>What they found</h3>
+      <p>The median rank of the correct kinase dropped from 33 (using the best prior method, which relied on experiments with short protein fragments) to 12 with AlphaFold Kinome. In plain terms: before this tool, a researcher studying an unknown phosphorylation site would typically need to work their way through about 33 candidate kinases in the lab before hitting the right one. AlphaFold Kinome narrows that to about 12. For a process that takes days per candidate, that is a substantial practical difference. The model also turned up unexpected kinase-substrate pairs in disease-relevant proteins — connections that existing literature had missed.</p>
+
+      <h3>The catch</h3>
+      <p>The model weights are not publicly available. DeepMind has deposited the 150 million pre-computed predictions in the AlphaFold Database, but researchers cannot yet run the model on novel proteins — they can only look up sites that DeepMind already processed. The weights will stay internal until the work clears peer review. The release also covers only the two largest families of kinases (those that tag serine and threonine residues) and says nothing about tyrosine kinases, which are the family most directly linked to cancer. And all predictions still require lab validation — a rank-12 answer is a shortlist, not a confirmed result.</p>
+
+      <p><strong>If you remember one thing:</strong> For the first time, a researcher working on almost any disease-linked protein can open a free database and find a ranked shortlist of a dozen likely kinases responsible for each of its known phosphorylation sites — compressing months of guesswork into an afternoon's worth of experiments.</p>
+
+      <h2>Why it matters</h2>
+      <p>The two headline stories this week — California's emergency shutdown order and DeepMind's cell-signaling map — look unrelated, but they point at the same underlying challenge: the more powerful a system, the harder it is to know what it is doing and who is in charge of stopping it. For fifty years, biologists couldn't answer "which kinase controls this site?" because the system was too complex to audit. That started to change this week. The same question — "who controls what runs unsupervised, and how do we shut it down if something goes wrong?" — is now being asked about large language models in Sacramento. Neither answer is finished, but both are further along than they were on Friday.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://alphafold.ebi.ac.uk/">AlphaFold Database (DeepMind / EMBL-EBI)</a> ·
+        <a href="https://www.gov.ca.gov/wp-content/uploads/2026/12/N-16-26-AI-Implementation.FINAL-SIGNED.pdf">California EO N-16-26 (gov.ca.gov)</a> ·
+        <a href="https://www.cnbc.com/2026/12/11/openai-announces-gpt-6point3-astra-its-latest-ai-model.html">OpenAI GPT-6.3 Astra (CNBC)</a> ·
+        <a href="https://techcrunch.com/2026/12/08/anthropic-bans-use-of-claude-to-research-vulnerabilities-in-widely-used-encryption/">Anthropic cryptanalysis policy (TechCrunch)</a> ·
+        <a href="https://journalarta.com/en/2026/12/12/newsom-puts-california-agencies-ai-shutdown-encryption/">Newsom agencies order (Journal Arta)</a> ·
+        <a href="https://www.tokenpost.com/news/technology/73738">Release cycle compression (TokenPost)</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Kinase</div>
+        <div>A protein that stamps a small chemical tag — a phosphate group — onto another protein, switching it on or off like a circuit breaker. The human body encodes about 500 of them, and they control nearly every process in the cell, from growth to immune response to cell death.</div>
+      </div>
+      <dl>
+        <dt>Phosphorylation</dt><dd>The act of attaching a phosphate group to a protein. It is reversible — a separate family of enzymes (phosphatases) removes the tag — making it one of the cell's most flexible control switches.</dd>
+        <dt>Serine / Threonine</dt><dd>Two of the 20 amino acid building blocks of proteins. The largest kinase families tag these two in particular; tyrosine kinases (a separate group, strongly linked to cancer) are <em>not</em> covered by the new model.</dd>
+        <dt>Proteome</dt><dd>The complete set of proteins in an organism. Where the genome is the instruction manual, the proteome is everything currently built from it — it changes by cell type, age, and condition.</dd>
+        <dt>Executive order</dt><dd>A directive a governor or president issues to government agencies. It has immediate force inside the executive branch but cannot directly bind private companies without supporting legislation.</dd>
+        <dt>MoE (Mixture of Experts)</dt><dd>A model design where only a fraction of the model's internal networks activates for any given input, keeping runtime cost low even as the total parameter count stays high. Thinking Machines Lab's Inkling 2 Mini Base uses this design.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
