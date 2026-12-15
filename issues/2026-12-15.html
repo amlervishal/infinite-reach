@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №196 — Before You Click · Infinite Reach</title>
+  <meta name="description" content="Three major labs shipped desktop-controlling software on the same Tuesday; twenty-five thousand nurses announced a holiday strike over AI tools at the bedside; and a new paper reveals how a cheap training shortcut can quietly hollow out a reasoning model." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №196 &middot; Tuesday, December 15, 2026</p>
+      <h1>Before You Click</h1>
+      <p>On December 14, three of the largest AI labs each shipped a product that can take the controls of your computer. The same day, a union of twenty-five thousand nurses announced a holiday walkout over how the same kind of technology is already being used at the hospital bedside. Meanwhile, a quietly important research paper landed, explaining why a popular and cheap training technique can teach reasoning models to stop reasoning — without anyone noticing until the hard problems arrive.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>OpenAI, Google, and DeepSeek each launched a desktop-controlling agent on Monday — the clearest signal yet that "computer use" has crossed from research prototype to mainstream product layer. <strong>OpenAI Skydive</strong> (powered by GPT-6.1 Terra) streams a live video feed of your screen rather than taking static screenshots, cutting average task time from roughly eleven minutes to two. <strong>Google's Gemini Agent tab</strong> sits in Chrome as a persistent thread for recurring errands — booking, filing, follow-ups — wired by default to Gmail and Calendar. <strong>DeepSeek V4.1-Flash-1214</strong> is an open-weight point release under MIT licence: it adds desktop control and parallel tool-calling, with reported Terminal-Bench performance jumping from 39% to 61%; self-hosting requires about 614 GB of VRAM. That all three landed on the same Tuesday, apparently independently, is the story — it reflects how rapidly the underlying capability has matured since the first-generation tools struggled with basic drag-and-drop a year ago.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Models</span><span>OpenAI's <strong>GPT-6.3 Astra</strong>, announced December 11, is the first model in the GPT-6 line to perceive sound and motion directly — not just still images — and ships as <code>gpt-6.3-astra</code> via API. It arrived 24 days after a previous release that drew mixed reviews from developers. <a href="https://github.com/diclogic/ai-daily-digest/issues/244">source</a></span></li>
+        <li><span class="tag policy">Policy</span><span>US Senators Banks and Kim introduced the <strong>Frontier Model Visibility Act</strong>, which would give the Commerce Department power to issue a 30-day cease-and-desist order against any closed-source frontier model it deems an imminent risk — explicitly exempting open-weight models. A parallel framework: the UK stood up a <strong>£40 million National Agentic Security Unit</strong> as the first government body dedicated to incidents involving unsafe or rogue AI agents. <a href="https://reason.com/2026/12/14/senators-want-the-commerce-department-to-decide-which-ai-models-get-released/">Reason</a></span></li>
+        <li><span class="tag money">Money</span><span>Today is <strong>Anthropic's first IPO lock-up expiry</strong>: about 303 million shares — worth roughly $35–37 billion at current prices — become tradeable for the first time since the November listing. The company is set to join the Nasdaq-100 on December 21.</span></li>
+        <li><span class="tag policy">Labour</span><span>About <strong>25,000 Kaiser Permanente nurses</strong> in California plan a two-day strike December 21–23. Their central complaint is not pay but AI: a tone-of-voice monitoring tool, a triage chatbot standing in for nursing calls, and a vital-signs system that issues frequent false alarms. Kaiser says its tools do not make medical decisions; the union says that is not the point. <a href="https://localnewsmatters.org/2026/12/12/kaiser-nurses-plan-holiday-strike-over-unsafe-use-of-ai">Local News Matters</a></span></li>
+        <li><span class="tag tech">People</span><span><em>Time</em> named <strong>Anthropic CEO Dario Amodei</strong> its 2026 Person of the Year. In a weekend <em>60 Minutes</em> interview, Amodei described building frontier AI as "more like growing a plant than assembling a machine" and said no current model is too dangerous to release — a notable statement in the week his company raised its misalignment risk rating.</span></li>
+      </ul>
+
+      <!-- CENTERPIECE: ~700 words -->
+      <h2>Paper, explained: when a shortcut teaches a model to stop thinking</h2>
+      <p class="kicker">"On-Policy Self Distillation As Automatisation: When and Why Thinking Collapses in Reasoning Models" &middot; Tommaso Green, Ava Batchkala, Henry Conklin, Seraphina Goldfarb-Tarrant &middot; <a href="https://arxiv.org/abs/2612.17319">arXiv:2612.17319</a></p>
+
+      <p>Reasoning models like DeepSeek R1 and Qwen3 are known for their distinctive long chains of visible thought before answering — the "wait, let me reconsider..." passages that signal a model working through a problem step by step. This December 10 paper from a team at the University of Edinburgh asks what happens to that thinking when you train a model on its own outputs. The answer is uncomfortable: the thinking can quietly disappear.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Getting a reasoning model to reason better is expensive. The gold standard — reinforcement learning, where a model repeatedly tries problems and is rewarded for correct answers — requires enormous compute. A cheaper alternative has become popular: <strong>on-policy self-distillation</strong>, or OPSD. The idea is to give a copy of your model access to extra information it normally wouldn't have — most commonly, the correct answer — and let it write reasoning using that crutch. The original model then trains on these more confident examples. It's been reported to perform nearly as well as full reinforcement learning at a fraction of the cost.</p>
+      <p>But practitioners kept noticing a failure mode: across training rounds, the model's reasoning chains would get shorter and shorter until they nearly vanished. The model looked fine on easy problems, then failed on hard ones. Researchers called this <em>thinking collapse</em>. It was noticed, but not explained. This paper tries to explain it.</p>
+
+      <h3>How it works — the student with a cheat sheet</h3>
+      <p>Imagine a student learning to solve difficult word problems. A tutor practises with them, but the tutor is allowed to peek at the answer key. Because the tutor already knows the destination, they naturally skip exploratory steps — the "what if I try approach B instead?" detours that are only useful when you're genuinely uncertain. The student watches these efficient, confident solutions and copies the style. After enough sessions, the student has also learned to skip those exploratory steps. That's fine on easy problems, where recognising the type is enough. On harder ones, the skipped steps were where the actual work was happening.</p>
+      <p>The paper formalises this using a measure called <strong>V-information</strong> — a way of asking how much of what a model writes is actually relevant to the answer, accounting for what the model already knows. When the privileged context (the correct answer, or the model's own previous outputs) is long and closely answer-related, V-information analysis shows the student learns to shorten its reasoning in proportion to how informative that crutch is. The authors call this over-automatisation: the model is efficiently compressing a process it has seen often, but the compression discards the parts that only matter on novel, difficult cases.</p>
+      <p>Crucially, collapse is <em>not</em> the model learning to reach the answer more efficiently. Collapsed models don't end their chains at better decision points; they write shorter chains that contain no more conclusive steps. It's the difference between a student who has genuinely absorbed an idea and one who has memorised the shape of a confident answer.</p>
+
+      <h3>What they actually did</h3>
+      <p>The team ran OPSD experiments on two open-weight reasoning models — Qwen3-8B and Gemma-4-E4B — using three types of privileged context: the ground-truth answer, the model's own previous outputs (rollouts), and partial hints. They tracked V-information at each training step, measured whether thinking collapsed, and tested whether a collapsed model's deficit transferred to tasks it had never seen during distillation.</p>
+
+      <h3>What they found</h3>
+      <p>Collapse appeared reliably in both models when the privileged context was long and answer-relevant. The model's own rollouts were the most damaging — worse than simply showing the answer, possibly because they provide a template that feels "natural" for the model to copy. Collapse worsened with task difficulty: on easy problems the shortened chains were fine; on hard ones they failed. And the deficit transferred: a model collapsed on maths benchmarks lost reasoning ability on out-of-domain tasks it had never seen during distillation. Collapsed models showed no sign of ending their chains at better-chosen moments — they were just writing less.</p>
+
+      <h3>The catch</h3>
+      <p>Both test models are on the smaller end of modern reasoning systems — 8B and roughly 4B parameters. Whether the same dynamics hold at the scale of DeepSeek V4.1 (552B parameters) or GPT-6.3 is an open question. The paper also characterises <em>when</em> collapse happens rather than offering a full mechanistic account of <em>why</em>; the V-information analysis identifies the conditions but doesn't fully explain the internal dynamics. And like all preprints, this hasn't gone through peer review yet.</p>
+
+      <p><strong>If you remember one thing:</strong> When you train a reasoning model on its own output, you can accidentally teach it that skipping the hard parts is acceptable — and that lesson generalises to tasks where skipping the hard parts is fatal.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 250" role="img" aria-label="Three-panel diagram showing how on-policy self-distillation causes thinking collapse in reasoning models">
+          <defs>
+            <marker id="arr196" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#87867F"/>
+            </marker>
+          </defs>
+
+          <!-- Panel labels -->
+          <text x="120" y="20" text-anchor="middle" font-family="ui-serif" font-size="13" fill="#141413" font-weight="600">Before training</text>
+          <text x="360" y="20" text-anchor="middle" font-family="ui-serif" font-size="13" fill="#141413" font-weight="600">OPSD: teacher sees answer</text>
+          <text x="600" y="20" text-anchor="middle" font-family="ui-serif" font-size="13" fill="#141413" font-weight="600">After collapse</text>
+
+          <!-- Panel 1: long reasoning chain -->
+          <rect x="20" y="30" width="200" height="200" rx="6" fill="#FAFAF8" stroke="#D1CFC5" stroke-width="1.5"/>
+          <rect x="38" y="48" width="164" height="20" rx="3" fill="#788C5D" fill-opacity="0.2" stroke="#788C5D" stroke-width="1"/>
+          <text x="120" y="62" text-anchor="middle" font-size="10" font-family="system-ui" fill="#141413">Step 1 — analyse the problem</text>
+          <rect x="38" y="74" width="164" height="20" rx="3" fill="#788C5D" fill-opacity="0.2" stroke="#788C5D" stroke-width="1"/>
+          <text x="120" y="88" text-anchor="middle" font-size="10" font-family="system-ui" fill="#141413">Step 2 — try approach A</text>
+          <rect x="38" y="100" width="164" height="20" rx="3" fill="#788C5D" fill-opacity="0.2" stroke="#788C5D" stroke-width="1"/>
+          <text x="120" y="114" text-anchor="middle" font-size="10" font-family="system-ui" fill="#141413">Step 3 — backtrack, try B</text>
+          <rect x="38" y="126" width="164" height="20" rx="3" fill="#788C5D" fill-opacity="0.2" stroke="#788C5D" stroke-width="1"/>
+          <text x="120" y="140" text-anchor="middle" font-size="10" font-family="system-ui" fill="#141413">Step 4 — verify result</text>
+          <line x1="120" y1="156" x2="120" y2="178" stroke="#D1CFC5" stroke-width="1.5" marker-end="url(#arr196)"/>
+          <rect x="62" y="180" width="116" height="24" rx="4" fill="#788C5D" fill-opacity="0.65"/>
+          <text x="120" y="196" text-anchor="middle" font-size="11" font-family="system-ui" fill="#fff" font-weight="600">✓ Correct answer</text>
+
+          <!-- Arrow 1→2 -->
+          <line x1="224" y1="130" x2="256" y2="130" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr196)"/>
+
+          <!-- Panel 2: OPSD training -->
+          <rect x="260" y="30" width="200" height="200" rx="6" fill="#FAFAF8" stroke="#D1CFC5" stroke-width="1.5"/>
+          <rect x="275" y="36" width="170" height="18" rx="3" fill="#6A8CAF" fill-opacity="0.18" stroke="#6A8CAF" stroke-width="1"/>
+          <text x="360" y="49" text-anchor="middle" font-size="9" font-family="system-ui" fill="#6A8CAF">Teacher given correct answer ↓</text>
+          <rect x="278" y="60" width="164" height="20" rx="3" fill="#6A8CAF" fill-opacity="0.18" stroke="#6A8CAF" stroke-width="1"/>
+          <text x="360" y="74" text-anchor="middle" font-size="10" font-family="system-ui" fill="#141413">Step 1 — quick pattern match</text>
+          <rect x="278" y="86" width="164" height="20" rx="3" fill="#D1CFC5" fill-opacity="0.3" stroke="#D1CFC5" stroke-dasharray="4"/>
+          <text x="360" y="100" text-anchor="middle" font-size="10" font-family="system-ui" fill="#87867F" font-style="italic">steps 2–4 skipped (knows answer)</text>
+          <line x1="360" y1="116" x2="360" y2="145" stroke="#D1CFC5" stroke-width="1.5" marker-end="url(#arr196)"/>
+          <rect x="302" y="147" width="116" height="24" rx="4" fill="#6A8CAF" fill-opacity="0.5"/>
+          <text x="360" y="162" text-anchor="middle" font-size="10" font-family="system-ui" fill="#fff">Student copies this pattern</text>
+          <text x="360" y="200" text-anchor="middle" font-size="9" font-family="system-ui" fill="#87867F" font-style="italic">Over many rounds → chains get shorter</text>
+
+          <!-- Arrow 2→3 -->
+          <line x1="464" y1="130" x2="496" y2="130" stroke="#87867F" stroke-width="1.5" marker-end="url(#arr196)"/>
+
+          <!-- Panel 3: After collapse -->
+          <rect x="500" y="30" width="200" height="200" rx="6" fill="#FAFAF8" stroke="#D97757" stroke-width="1.5"/>
+          <rect x="518" y="48" width="164" height="20" rx="3" fill="#D97757" fill-opacity="0.2" stroke="#D97757" stroke-width="1"/>
+          <text x="600" y="62" text-anchor="middle" font-size="10" font-family="system-ui" fill="#141413">Step 1 — guess from pattern</text>
+          <line x1="600" y1="76" x2="600" y2="174" stroke="#D1CFC5" stroke-width="1" stroke-dasharray="3,3"/>
+          <text x="600" y="130" text-anchor="middle" font-size="9" font-family="system-ui" fill="#87867F" font-style="italic">thinking collapsed</text>
+          <line x1="600" y1="176" x2="600" y2="176" stroke="#D1CFC5" stroke-width="1"/>
+          <rect x="542" y="178" width="116" height="24" rx="4" fill="#D97757" fill-opacity="0.75"/>
+          <text x="600" y="194" text-anchor="middle" font-size="11" font-family="system-ui" fill="#fff" font-weight="600">✗ Fails hard tasks</text>
+        </svg>
+        <figcaption>When a teacher model already knows the answer, it skips exploratory steps — and the student copies that skipping. After enough rounds, the student's reasoning chains shrink to near nothing. On easy problems this looks fine; on hard ones, the missing steps were where the actual reasoning lived.</figcaption>
+      </figure>
+
+      <h2>Why it matters</h2>
+      <p>Yesterday's desktop-agent triple-launch was a convergence: three separate labs independently decided that computer use is now mature enough to ship as a consumer product. That is a threshold worth noting. What is not visible in the press releases is how often these agents reach the wrong destination — benchmark numbers are improving fast, but the failure modes (confident wrong clicks, loops on ambiguous screens, security risks when given email and calendar access) are still real and poorly characterised.</p>
+      <p>The nurses' strike is a glimpse of what happens further down the deployment curve, where technology is already embedded in workflows before anyone has negotiated the terms. Twenty-five thousand people walking off the job over a tone-monitoring tool and a triage chatbot is not an abstract concern about the future; it is a contract dispute happening in December 2026, at a hospital near you.</p>
+      <p>The paper about thinking collapse is a reminder of a subtler version of the same problem: a system can look like it is reasoning while the underlying capacity quietly erodes, in ways that standard benchmarks will not catch because those benchmarks mostly test easy cases. The pattern across all three stories is the same — capability advancing faster than our tools to audit it.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://github.com/diclogic/ai-daily-digest/issues/244">AI Daily Digest #244, Dec 15 2026</a> ·
+        <a href="https://arxiv.org/abs/2612.17319">arXiv:2612.17319 — thinking collapse paper</a> ·
+        <a href="https://github.com/AaditJain11/ResearchPaper_Scout/issues/51">ResearchPaper Scout summary</a> ·
+        <a href="https://localnewsmatters.org/2026/12/12/kaiser-nurses-plan-holiday-strike-over-unsafe-use-of-ai">Local News Matters — Kaiser strike</a> ·
+        <a href="https://reason.com/2026/12/14/senators-want-the-commerce-department-to-decide-which-ai-models-get-released/">Reason — Frontier Model Visibility Act</a> ·
+        <a href="https://daviderinwilson.substack.com/p/ai-governance-alerts-2026-12-14">AI Governance Alerts — UK Agentic Security Unit</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">thinking collapse</div>
+        <div>What happens when a reasoning model's visible chain of thought gets shorter and shorter through training until it barely exists — not because the model got better at skipping unnecessary steps, but because it learned that short, confident-looking answers are what training rewards. It looks fine on easy problems, fails quietly on hard ones.</div>
+      </div>
+      <dl>
+        <dt>on-policy self-distillation (OPSD)</dt>
+        <dd>A cheap training shortcut: give a copy of a model extra information (such as the correct answer), have it write reasoning using that crutch, then train the original on those examples. Far cheaper than reinforcement learning — but can teach the model to skip exploratory reasoning.</dd>
+
+        <dt>V-information</dt>
+        <dd>A measure of how much relevant signal is in a piece of text, accounting for what the reader already knows. Used here to track whether a reasoning chain contains genuinely useful steps or just confident-sounding noise.</dd>
+
+        <dt>computer use agent</dt>
+        <dd>A model that controls a real computer: moving the cursor, clicking, typing, reading the screen. Different from a chatbot because it acts in the world rather than producing text for a human to act on.</dd>
+
+        <dt>MoE (mixture of experts)</dt>
+        <dd>A model architecture that routes each calculation to one of many specialised sub-networks (the "experts"), keeping the total model large in capacity but activating only a small fraction at once — cutting compute costs without shrinking the model's overall knowledge.</dd>
+
+        <dt>lock-up period</dt>
+        <dd>After an IPO, early investors and employees are contractually prevented from selling shares for a set time — typically 90–180 days — to prevent a sudden flood of sellers crashing the price. When the lock-up expires, those shares can be sold freely for the first time.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
