@@ -1,5 +1,12 @@
 [
   {
+    "num": 197,
+    "date": "2026-12-16",
+    "slug": "issues/2026-12-16.html",
+    "title": "A Model with Nothing to Hide",
+    "blurb": "A fully open 32-billion-parameter model scored Bronze at the International Mathematical Olympiad — releasing its entire training stack before the exam began; and Cloudflare's $8.6 billion CPU deal revealed that the agent era will run on a very different kind of hardware."
+  },
+  {
     "num": 196,
     "date": "2026-12-15",
     "slug": "issues/2026-12-15.html",

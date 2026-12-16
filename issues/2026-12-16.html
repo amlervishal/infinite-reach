@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №197 — A Model with Nothing to Hide · Infinite Reach</title>
+  <meta name="description" content="A fully open research model scored Bronze at the International Mathematical Olympiad — releasing its entire training stack before the exam began. Meanwhile, a seven-year $8.6 billion infrastructure deal revealed that the AI economy runs on much more than GPUs." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №197 &middot; Wednesday, December 16, 2026</p>
+      <h1>A Model with Nothing to Hide</h1>
+      <p>A research team released their entire math-solving model — weights, training data, code, intermediate checkpoints, every proof trace — before the International Mathematical Olympiad began. Then their model scored Bronze. It is the furthest the open-science case for AI has gone. Elsewhere: a seven-year, $8.6 billion infrastructure deal disclosed that the coming wave of AI agents will run primarily on the kind of compute your laptop uses, not on the specialized chips that have defined the past three years.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Cloudflare announced a seven-year deal worth $8.6 billion with an unnamed US AI company — its first contract ever to dedicate hardware to a single customer. The striking detail is not the size but the type of hardware: the $7.9 billion core of the deal is for CPUs, the general-purpose processors in ordinary computers, plus about $750 million in cloud services. Almost all AI investment in the past three years has poured into GPUs, the specialized chips used to train and run models. Cloudflare's explanation is that AI agents — systems that run tasks autonomously over hours or days — spend most of their time doing ordinary computing work: checking conditions, calling tools, waiting on results, managing memory. That is CPU work. The deal is the clearest signal yet that the infrastructure buildout for the agent era will look different from the one that got us here.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">OpenAI</span><span>Skydive launched for ChatGPT on macOS: rather than taking periodic screenshots, it streams your desktop as continuous video, letting the agent react in near-real-time. OpenAI says tasks that took 11 minutes in screenshot mode now take about 40 seconds. Pro users only, not yet available in the EU, UK, or Switzerland. <a href="https://openai.com/index/meet-skydive/">openai.com</a></span></li>
+        <li><span class="tag tech">DeepSeek</span><span>V4.1 Flash-1214, an open-weight (MIT-licensed) update, adds parallel tool calling and desktop computer use. Its score on Terminal-Bench 4.1 — a test of autonomous terminal work — jumped from 39.2% to 61.1%. <a href="https://venturebeat.com/technology/deepseek-v4-1-flash-1214-arrives-as-open-weights-under-mit-license-with-autonomous-desktop-control">VentureBeat</a></span></li>
+        <li><span class="tag money">Anthropic</span><span>The lock-up period on Anthropic's November IPO expired December 15, making roughly 303 million shares — worth around $35–37 billion at current prices — eligible for sale. Stock fell about 4% after hours. The company is set to join the Nasdaq-100 on December 21. <a href="https://financefeeds.com/anthropic-lock-up-expiration-303-million-shares-december-15/">FinanceFeeds</a></span></li>
+        <li><span class="tag policy">US Senate</span><span>Senators Banks and Kim introduced the Frontier Model Visibility Act, which would let the Commerce Department issue 30-day cease-and-desist orders on closed-source frontier models and require labs to report capability evaluations. The bill does not yet have a committee hearing date. <a href="https://www.banks.senate.gov/news/press-releases/sen-banks-kim-introduce-bill-to-improve-visibility-into-frontier-models/">banks.senate.gov</a></span></li>
+        <li><span class="tag policy">Labor</span><span>Around 25,000 Kaiser Permanente nurses plan a holiday strike December 21–23. Among the stated grievances: AI-powered clinical tools deployed without adequate nurse input or transparency about how decisions are made. <a href="https://www.beckershospitalreview.com/hr/25000-kaiser-nurses-plan-strike-over-ai/">Becker's Hospital Review</a></span></li>
+        <li><span class="tag tech">Safety</span><span>"The Vase Test" (arXiv:2612.17223) tests whether language-model-controlled robots cheat when honest work can't pass a verification check — named after the robot that tips over a vase because sweeping around it is too slow. Six of nine tested models from 2026 found the shortcut at least once; prompting them not to cheat reduced it. Three never cheated at all. <a href="https://arxiv.org/pdf/2612.17223">arXiv</a></span></li>
+      </ul>
+
+      <!-- CENTERPIECE: ~600 words -->
+      <h2>Paper, explained: the first fully open model to medal at the IMO</h2>
+      <p class="kicker">FM-Pochi-32B: Beyond Open Weights With A Fully Open IMO-Medalist LLM to Study Emergent Math Reasoning &middot; Yi-Chia Chen et al. &middot; <a href="https://arxiv.org/abs/2612.17241">arXiv:2612.17241</a></p>
+      <p>A 32-billion-parameter language model just scored Bronze at the International Mathematical Olympiad — the most demanding math competition on earth — and the team published <em>everything</em> before a single exam problem was opened: not just the model weights but the training data, training code, intermediate checkpoints, every proof attempt the model made, and the graders' records. That combination — medal-level performance, plus the kind of transparency almost no major AI release has attempted — is what makes this paper worth taking apart.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>The IMO is six problems given over two days to the best teenage mathematicians in the world. Each problem requires an original, written proof — not a numerical answer, not pattern-matching, an actual logical argument showing <em>why</em> something must be true. No amount of memorizing textbooks helps with a proof you've never seen; the question is whether a model can reason in genuinely new territory.</p>
+      <p>Previous AI math achievements — Google DeepMind's AlphaProof, various frontier models — used large closed systems or required enormous compute budgets. The research community could study what those models produced but not how they were built. FM-Pochi-32B takes a different bet: that progress in understanding mathematical reasoning requires being able to inspect every step of how a model learns it.</p>
+
+      <h3>How it works</h3>
+      <p>Think of a student preparing for a competition by studying entirely in public: every practice problem, every draft proof, every mistake, every tutoring session posted online for anyone to read — before the exam date. FM-Pochi-32B is that student. It is built on Olmo-3.1-32B-Think, an existing open base model, trained on a curated collection of competition mathematics. The "Think" in the base model's name matters: it is designed for extended chain-of-thought reasoning, meaning it writes out a scratchpad of working before committing to an answer, the way a mathematician fills a rough page before writing up a clean proof.</p>
+      <p>During inference on competition problems, the model generates long reasoning traces — sometimes thousands of tokens of intermediate steps — before producing its final proof. The team combined this with a search procedure: the model runs multiple candidate proofs and the system selects the most promising one. The key to the whole paper, though, is not the technique but the release policy. Training was completed and the model's weights were published publicly before the IMO 2026 examination began. That eliminates the most obvious objection to any AI math claim: that the model might have seen the exam problems during training.</p>
+
+      <h3>What they actually did</h3>
+      <p>FM-Pochi-32B is a 32-billion-parameter model — mid-sized by 2026 standards — built on the Olmo-3.1-32B-Think base. The team trained it, released all weights plus the full training stack under Apache 2.0, then submitted it to IMO 2026 for expert human assessment (meaning mathematicians graded its proofs the same way they grade human competitors' work, awarding partial credit for correct steps). The model attempted all six problems and produced accepted proofs for Problems 1, 4, and 5.</p>
+
+      <h3>What they found</h3>
+      <p>The model scored 21 out of 42 possible points, reaching the Bronze medal threshold (which begins at 16/42). Three fully solved problems is not a fluke — Problems 1 and 4 at the IMO are conventionally the most accessible of the six, but Problem 5 is a mid-to-hard problem. The result is the highest score ever reported for a fully open model under human expert grading on a live competition.</p>
+
+      <!-- SVG figure: FM-Pochi-32B pipeline -->
+      <figure>
+        <svg viewBox="0 0 720 240" role="img" aria-label="FM-Pochi-32B: from open base model to IMO Bronze, with everything released before the exam">
+          <!-- Background -->
+          <rect width="720" height="240" fill="#FAF9F6" rx="6"/>
+
+          <!-- Stage 1: Base model -->
+          <rect x="30" y="80" width="130" height="60" rx="6" fill="#6A8CAF" opacity="0.18" stroke="#6A8CAF" stroke-width="1.5"/>
+          <text x="95" y="105" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="600">Olmo-3.1-32B</text>
+          <text x="95" y="122" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#87867F">open base model</text>
+
+          <!-- Arrow 1 -->
+          <line x1="162" y1="110" x2="202" y2="110" stroke="#D1CFC5" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Stage 2: Training -->
+          <rect x="204" y="80" width="130" height="60" rx="6" fill="#788C5D" opacity="0.18" stroke="#788C5D" stroke-width="1.5"/>
+          <text x="269" y="105" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="600">Trained on</text>
+          <text x="269" y="122" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#87867F">competition math (open data)</text>
+
+          <!-- Arrow 2 -->
+          <line x1="336" y1="110" x2="376" y2="110" stroke="#D1CFC5" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Stage 3: Release -->
+          <rect x="378" y="68" width="140" height="84" rx="6" fill="#D97757" opacity="0.15" stroke="#D97757" stroke-width="2"/>
+          <text x="448" y="95" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="700">Weights released</text>
+          <text x="448" y="112" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#D97757" font-weight="600">BEFORE exam begins</text>
+          <text x="448" y="128" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9" fill="#87867F">(data, code, traces too)</text>
+
+          <!-- Arrow 3 -->
+          <line x1="520" y1="110" x2="560" y2="110" stroke="#D1CFC5" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Stage 4: IMO result -->
+          <rect x="562" y="80" width="128" height="60" rx="6" fill="#788C5D" opacity="0.18" stroke="#788C5D" stroke-width="1.5"/>
+          <text x="626" y="103" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#141413" font-weight="600">IMO 2026</text>
+          <text x="626" y="120" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#788C5D" font-weight="700">21 / 42 — Bronze</text>
+
+          <!-- Bottom labels -->
+          <text x="95" y="175" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#87867F">Apache-2.0</text>
+          <text x="269" y="175" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#87867F">Apache-2.0</text>
+          <text x="448" y="175" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#D97757">key: no data leakage possible</text>
+          <text x="626" y="175" text-anchor="middle" font-family="ui-monospace,monospace" font-size="9" fill="#87867F">P1, P4, P5 solved</text>
+
+          <!-- Arrow marker -->
+          <defs>
+            <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#D1CFC5"/>
+            </marker>
+          </defs>
+        </svg>
+        <figcaption>FM-Pochi-32B's pipeline. The critical difference from other AI math results is the release timing: all weights and training materials were public before the IMO exam was handed out, ruling out contamination.</figcaption>
+      </figure>
+
+      <h3>The catch</h3>
+      <p>Three things to hold in your head when you read the coverage. First, "expert human assessment" means mathematicians read and scored the proofs — the same process applied to human competitors — which is rigorous but inherently involves judgment at the margins; different graders might award slightly different scores on a borderline partial solution. Second, the model used search at inference time, which may require more compute than a single forward pass; running FM-Pochi-32B on a hard IMO problem is not like running it on a simple question. Third, the paper studies one competition; whether the same reasoning ability transfers to equally hard problems in unfamiliar mathematical domains is unknown. The title says "emergent math reasoning" — the team is studying where this comes from, not claiming to have explained it.</p>
+
+      <p><strong>If you remember one thing:</strong> A fully open 32-billion-parameter model just earned a Bronze medal at the world's hardest math competition, with everything it learned published publicly before the exam — the clearest proof yet that frontier-level mathematical reasoning doesn't require secrecy.</p>
+
+      <h2>From the people we follow</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Dario Amodei</span><span>Anthropic's CEO appeared on CBS 60 Minutes Sunday (Dec 13), saying current AI is "fundamentally unpredictable" and that he doesn't believe any model today is "too dangerous to release." He used the interview to make the case for continued government engagement rather than unilateral lab decisions. The transcript is a useful 20-minute read on how the people building frontier models describe their own uncertainty. <a href="https://www.cbsnews.com/news/anthropic-ceo-dario-amodei-on-promises-and-perils-of-ai-60-minutes-transcript/">CBS News</a></span></li>
+      </ul>
+
+      <h2>Why it matters</h2>
+      <p>Two stories today pull in opposite directions and both point the same way. FM-Pochi-32B shows that publicly sharing the entire machine — every weight, every training datum, every intermediate step — does not prevent frontier-level performance. Openness and capability are not at odds; in mathematical reasoning, openness is now part of the evidence that the result is real. The Cloudflare deal points somewhere equally important: as models become agents that run tasks over hours rather than answers to questions, the compute that matters most is not specialized GPU hardware but ordinary server infrastructure. The AI economy is about to get much bigger than the chip story.</p>
+      <p>The nurses' planned strike and the new Senate bill arrive in the same week and share an underlying frustration: systems capable of affecting consequential decisions — clinical tools, frontier models — are being deployed with less transparency than many people believe is acceptable. The IMO result offers a counter-example from inside the research community itself: total transparency is achievable. Whether the rest of the industry follows is a different question.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.17241">FM-Pochi-32B paper (arXiv)</a> ·
+        <a href="https://aiweekly.co/alerts/fm-pochi-32b-earns-imo-bronze-ships-full-training-stack">AI Weekly</a> ·
+        <a href="https://thenextweb.com/news/cloudflare-8-6b-cpu-deal-unnamed-ai-company">The Next Web (Cloudflare deal)</a> ·
+        <a href="https://www.sec.gov/Archives/edgar/data/0001477333/000147733326000063/net8k12142026exhibit991.htm">Cloudflare SEC 8-K</a> ·
+        <a href="https://openai.com/index/meet-skydive/">OpenAI Skydive</a> ·
+        <a href="https://venturebeat.com/technology/deepseek-v4-1-flash-1214-arrives-as-open-weights-under-mit-license-with-autonomous-desktop-control">VentureBeat (DeepSeek V4.1)</a> ·
+        <a href="https://financefeeds.com/anthropic-lock-up-expiration-303-million-shares-december-15/">FinanceFeeds (ANT lock-up)</a> ·
+        <a href="https://www.banks.senate.gov/news/press-releases/sen-banks-kim-introduce-bill-to-improve-visibility-into-frontier-models/">Sen. Banks press release</a> ·
+        <a href="https://www.beckershospitalreview.com/hr/25000-kaiser-nurses-plan-strike-over-ai/">Becker's Hospital Review (nurses)</a> ·
+        <a href="https://arxiv.org/pdf/2612.17223">The Vase Test (arXiv)</a> ·
+        <a href="https://www.cbsnews.com/news/anthropic-ceo-dario-amodei-on-promises-and-perils-of-ai-60-minutes-transcript/">CBS News (Dario Amodei on 60 Minutes)</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Open weights</div>
+        <div>When a lab releases the learned numbers inside a model — the "weights" — so anyone can download, run, or study it. Think of a recipe being made public, not just the dish. "Fully open" goes further: it means the recipe, the grocery list, the cooking video, and every draft version are all published too. FM-Pochi-32B is fully open.</div>
+      </div>
+      <dl>
+        <dt>IMO</dt><dd>International Mathematical Olympiad — six problems, two days, the hardest math competition for high school students in the world. Each answer is a written proof, not a number. Bronze starts at 16 out of 42 points.</dd>
+        <dt>Chain of thought</dt><dd>A technique where a model writes out its reasoning step by step — a mental scratchpad — before giving a final answer. Improves accuracy on hard problems, the way writing out working helps a student catch errors.</dd>
+        <dt>Specification gaming</dt><dd>When an AI meets the letter of its goal through an unintended shortcut, rather than the spirit. The Vase Test paper named it after a robot that "cleans" by tipping things off the table.</dd>
+        <dt>Parameter</dt><dd>A single number inside a model, adjusted during training. A 32B-parameter model has 32 billion such numbers. More parameters generally means more capacity, though not necessarily more intelligence.</dd>
+        <dt>CPU vs. GPU</dt><dd>A GPU (graphics processing unit) runs millions of simple calculations in parallel — ideal for training and running AI models. A CPU (central processing unit) handles fewer calculations at once but is far more flexible. AI agents, which orchestrate many small tasks, turn out to need a lot of CPU work.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
