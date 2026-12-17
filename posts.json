@@ -1,5 +1,12 @@
 [
   {
+    "num": 198,
+    "date": "2026-12-17",
+    "slug": "issues/2026-12-17.html",
+    "title": "Before It Breaks",
+    "blurb": "Google's gated cybersecurity model found 140 Chromium vulnerabilities and over 100 zero-days in a 48-hour trial; and a new paper shows why the safety nets inside most AI agent pipelines are blind to exactly the attack they're built to stop."
+  },
+  {
     "num": 197,
     "date": "2026-12-16",
     "slug": "issues/2026-12-16.html",
