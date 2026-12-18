@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №199 — The Price of Thinking · Infinite Reach</title>
+  <meta name="description" content="A new paper asks when an AI agent should stop and think, and when it should simply follow the plan; plus this week's funding rounds and model releases, with honest notes on what we could and could not confirm." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №199 &middot; December 18, 2026</p>
+      <h1>The Price of Thinking</h1>
+      <p>Every deliberate thought costs something. A new paper asks a very practical question about machines: when is it worth stopping to think, and when should you just follow the plan?</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Most AI agents think hard about every step, which is slow and expensive. A paper posted on December 13 proposes the opposite habit: run a cheap, mostly-correct plan, and call on the language model only when reality surprises you. Then remember what you learned so you don't have to think about it twice. The authors report that this can cut the amount of text the model has to produce by an order of magnitude or more. The idea is old-fashioned common sense, and it matters because "how much thinking" is becoming the main cost of running agents.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag money">Search</span><span>Exa, which builds a search engine for AI programs rather than people, reportedly raised $500 million at a $7 billion valuation on December 9, led by Menlo Ventures (per a funding roundup).</span></li>
+        <li><span class="tag money">Agents</span><span>All Purpose, a company only a few months old that builds teams of cooperating AI agents, reportedly closed $180 million at a valuation above $1 billion on December 15, with no revenue yet.</span></li>
+        <li><span class="tag money">Coding</span><span>Cognition, maker of an autonomous software-engineering tool, was reported on December 4 to have raised more than $3 billion at a $78 billion valuation. Baseten, which runs AI models for other companies, was reported to have raised $3 billion on December 3; sources disagree on its valuation.</span></li>
+        <li><span class="tag tech">Models</span><span>Release trackers list OpenAI's GPT-6.3 Astra (December 11) and Alibaba's Qwen4-35B-A3B open-weight model (December 4). We could not confirm either on the companies' own pages today, so treat them as reported, not verified.</span></li>
+        <li><span class="tag tech">Open</span><span>Trackers also list Amazon's Ergo, said to be its first in-house open-weight model at 1.1 trillion parameters, aimed at long, multi-step tasks (December 1). Same caveat: unconfirmed by us.</span></li>
+      </ul>
+
+      <h2>Paper, explained: Knowing when to think</h2>
+      <p class="kicker">Treating Reasoning as a Cost in Open-World Agentic Planning &middot; Berger, Suissa, Kim, Stone, Brafman &middot; <a href="https://arxiv.org/abs/2612.20708">source</a></p>
+      <p><em>A note on our reading: our tools could not open the paper itself today. What follows rests on its abstract as summarized in search results, plus general background. We have not seen its tables, so we give no experimental detail we could not confirm.</em></p>
+      <p>This caught our eye because it questions the default way agents are built. Today's agents usually reason about everything, every time. This paper says thinking is a cost to be budgeted, like fuel.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Picture an AI agent that carries out a task in many steps: ordering supplies, running a lab procedure, operating a piece of software. The usual recipe asks a large language model, at each step, to think it through in words. Those words are the cost: they take time and money, since you pay for every word the model writes. Meanwhile, much of the job is routine. The difficulty is the "open world": sometimes something unexpected happens, a door is locked, a form has a new field, and a fixed script fails. So you can't simply drop the thinking. The question is when it earns its keep.</p>
+
+      <h3>How it works</h3>
+      <p>Think of a seasoned commuter. Normally you follow your usual route without thinking; you could be listening to a podcast. You only start deliberating when something surprises you, such as a closed road. Then you work out a detour, and, importantly, you remember it, so the next time the road is closed you don't re-derive it.</p>
+      <p>The paper builds that habit into an agent. A <em>symbolic planner</em> (a conventional program that follows explicit rules, cheap and predictable) handles routine execution using an approximately correct model of how the world works. The language model is called only when what actually happens departs from what the model predicted. It interprets the surprise, and the agent keeps the lesson by revising its model, so the same surprise needn't be reasoned about again. One more detail from the abstract: for quantities that are already known numbers, simple statistical adaptation can often handle things without any language-model reasoning at all.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Diagram: a cheap planner runs routine steps; when a surprise occurs, the language model is consulted and the planner's model is updated.">
+          <rect x="30" y="110" width="150" height="70" rx="8" fill="none" stroke="#788C5D" stroke-width="2"/>
+          <text x="105" y="142" text-anchor="middle" font-family="system-ui" font-size="15" fill="#141413">Cheap planner</text>
+          <text x="105" y="162" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">routine steps</text>
+          <rect x="280" y="110" width="150" height="70" rx="8" fill="none" stroke="#6A8CAF" stroke-width="2"/>
+          <text x="355" y="142" text-anchor="middle" font-family="system-ui" font-size="15" fill="#141413">World</text>
+          <text x="355" y="162" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">what actually happens</text>
+          <rect x="530" y="40" width="160" height="70" rx="8" fill="none" stroke="#D97757" stroke-width="2"/>
+          <text x="610" y="72" text-anchor="middle" font-family="system-ui" font-size="15" fill="#141413">Language model</text>
+          <text x="610" y="92" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">costly: only on surprise</text>
+          <line x1="180" y1="145" x2="278" y2="145" stroke="#141413" stroke-width="2"/>
+          <text x="229" y="136" text-anchor="middle" font-family="system-ui" font-size="12" fill="#87867F">act</text>
+          <line x1="430" y1="130" x2="528" y2="85" stroke="#D97757" stroke-width="2"/>
+          <text x="490" y="124" text-anchor="middle" font-family="system-ui" font-size="12" fill="#D97757">surprise!</text>
+          <path d="M610 110 L610 230 L105 230 L105 182" fill="none" stroke="#D97757" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="360" y="250" text-anchor="middle" font-family="system-ui" font-size="13" fill="#D97757">lesson stored: the planner's model is updated</text>
+          <text x="355" y="285" text-anchor="middle" font-family="system-ui" font-size="12" fill="#87867F">No surprise: no language-model call</text>
+        </svg>
+        <figcaption>The core idea as we understand it from the abstract: routine steps cost almost nothing; the expensive thinker is called only on surprises, and its answer is remembered.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>We can only say what the abstract says: the authors study structured open-world tasks where an approximately correct symbolic model exists, and compare when reasoning is invoked and when its results are retained. We could not confirm which task suites, models or sample sizes they used, so we won't guess.</p>
+
+      <h3>What they found</h3>
+      <p>According to the abstract summary, selective reasoning combined with keeping the revised model can reduce token use (the word-pieces a model reads and writes, which is what you pay for) by an order of magnitude or more, while task performance stays strong. We have not verified the specific figures behind that claim.</p>
+
+      <h3>The catch</h3>
+      <p>The approach depends on having an approximately correct model to start with, which many real tasks don't offer. And the whole scheme hinges on noticing a surprise: if the agent misses a quiet deviation, it will confidently follow a plan that has stopped working. Our own limitation also applies: we have summarized the claim, not tested it.</p>
+
+      <p><strong>If you remember one thing:</strong> Thinking has a price, and a good agent, like a good commuter, saves it for the moments that actually surprise it.</p>
+
+      <h2>Why it matters</h2>
+      <p>Look at this week's money: billions flowing to companies that make agents run (Baseten), search for them (Exa), and coordinate them (All Purpose). As agents do more of the work, the bill is mostly thinking. Papers like this one point at a quieter route to progress than bigger models: spending intelligence deliberately. That is also a human skill, and it is worth noticing that the machine version looks a lot like good habits.</p>
+      <p>On the watchlist: we found nothing verifiably new from the people we follow in the last two days, so we're leaving that section out rather than padding it. Policy is likewise quiet in what we could confirm.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.20708">arXiv 2612.20708 (abstract, via search summary)</a> ·
+        <a href="https://aifunding.me/roundups/december-2026">AI funding roundup, December 2026</a> ·
+        <a href="https://cryptobriefing.com/all-purpose-raises-180m-ai-agent-swarms/">All Purpose raises $180M</a> ·
+        <a href="https://techstartups.com/2026/12/04/startup-funding-news-today-december-4-2026-cognition-baseten-gestala-pangram-panthalassa-more">Startup funding news, Dec 4</a> ·
+        <a href="https://essamamdani.com/blog/ai-model-releases-december-2026">December 2026 model releases (tracker, unverified)</a> ·
+        <a href="https://www.nocode.mba/ai-release-tracker/2026/12">AI release tracker (unverified)</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Token</div>
+        <div>A small chunk of text, roughly a word or part of one, that a language model reads or writes. It is the unit you are billed in, like words on a telegram.</div>
+      </div>
+      <dl>
+        <dt>Symbolic planner</dt><dd>A conventional program that follows explicit rules to choose steps. Cheap and predictable, but rigid.</dd>
+        <dt>Open world</dt><dd>A setting where surprises can happen, unlike a game with fixed rules.</dd>
+        <dt>Open-weight model</dt><dd>A model whose trained numbers are published so anyone can run it, though the training recipe may stay private.</dd>
+        <dt>Valuation</dt><dd>The price investors put on a whole company based on what they just paid for a slice of it.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
