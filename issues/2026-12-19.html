@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №200 — Writing in Pencil · Infinite Reach</title>
+  <meta name="description" content="A new paper asks whether a language model can learn a new fact in one quick, local edit, no slow retraining required; plus a week of reported model releases, with honest notes on what we could not confirm." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №200 &middot; December 19, 2026</p>
+      <h1>Writing in Pencil</h1>
+      <p>Most of what a machine knows was set in ink, months ago, at great expense. A new paper asks whether it could learn the way you do when someone says "by the way, the meeting moved": instantly, and with a small note in the margin.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Teaching a language model something new normally means retraining it, which is slow and memory-hungry. A paper posted in mid-December, by Maxwell Fung and Arman Omidvar, tests a different route: a quick, local edit to a few of the model's internal numbers, made at the moment it is shown new material, with no retraining loop at all. As reported in secondary summaries, a small model went from 3.0% to 81.0% on a made-up math rule it had never seen, and recalled 98.4% of invented facts. We could not open the paper itself today, so treat the numbers as reported, not verified.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Models</span><span>A weekly roundup lists OpenAI's GPT-6.3 Astra (December 11) and Google's Nano Banana 3 image model (December 8). We could not open the roundup or confirm either on the companies' own pages.</span></li>
+        <li><span class="tag tech">Open</span><span>The same roundup says MiniMax's M4 had its open weights (the published trained numbers) delayed for safety checks. Unconfirmed by us.</span></li>
+        <li><span class="tag tech">Trackers</span><span>An aggregator lists Mistral 5 Nano and Flash and a DeepSeek V4.1 variant for December 17, and Meta's Muse Video 2 and Muse Image 2.0 for December 16. Some entries carry odd names; we treat the whole list as rumor until a lab says it.</span></li>
+        <li><span class="tag policy">Policy</span><span>We found nothing dated December 18 or 19 that we could confirm. Older items point to a fragmenting picture: US federal versus state rules, and an EU timetable under debate. We are not going to pad this.</span></li>
+      </ul>
+
+      <h2>Paper, explained: Writing in pencil, not ink</h2>
+      <p class="kicker">How Far Can Associative Learning Take a Pretrained Language Model? &middot; Maxwell Fung, Arman Omidvar &middot; <a href="https://arxiv.org/abs/2612.23547">source</a></p>
+      <p><em>A note on our reading: our tools could not reach arxiv.org today. This explanation rests on search-result summaries of the paper (listed below), not on the paper's own tables. Where we give numbers, they are as reported there. We add no detail we could not see.</em></p>
+      <p>This one caught our eye because it questions something most people assume: that for an AI to learn, it must go through the long, costly process that built it in the first place.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>A language model is a very large pile of numbers, called weights, tuned during training so that it predicts text well. To teach it something new, the standard method is a loop: show it examples, measure how wrong it was, and nudge millions or billions of weights a little, many times over. That nudging is called backpropagation. It works, but it needs a lot of memory and time, and it is not something you can do while a conversation is happening.</p>
+      <p>There is an older idea from neuroscience: <em>Hebbian learning</em>, often summarized as "cells that fire together wire together." Instead of working out which way to nudge every weight by tracing blame backward through the whole machine, you strengthen a connection simply because two things were active at the same moment. It is local and cheap. Earlier work, as the paper's framing describes it, had shown that this sort of in-place edit could help a model read long passages and recall simple facts. The open question is the title: how far can it go?</p>
+
+      <h3>How it works</h3>
+      <p>Think of a well-used reference book with wide margins. Retraining is like reprinting the whole book. The method here is closer to writing a note in pencil beside the relevant paragraph: fast, local, and attached to the exact spot where it will be needed.</p>
+      <p>As summarized, the authors call it a "Hebbian Update." A language model has internal layers (the paper targets the so-called MLP layers, which act a bit like the book's lookup tables). When the model reads new material, those layers light up in a particular pattern. The update takes that pattern, and the numerical representation of what should come next (the "target embedding"), and writes the association directly into the layer's weights: <em>when you see this pattern, lean toward that answer</em>. There is no round of "measure the error, trace the blame backward, repeat 128 times." One local write replaces the loop.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Diagram comparing two ways to teach a model: a slow retraining loop with many repeated passes, versus a single local write into one layer.">
+          <text x="30" y="30" font-family="ui-serif" font-size="16" fill="#141413">Ink: retrain the whole book</text>
+          <rect x="30" y="45" width="150" height="50" rx="8" fill="none" stroke="#87867F" stroke-width="2"/>
+          <text x="105" y="75" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Show example</text>
+          <rect x="230" y="45" width="150" height="50" rx="8" fill="none" stroke="#87867F" stroke-width="2"/>
+          <text x="305" y="75" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Measure error</text>
+          <rect x="430" y="45" width="190" height="50" rx="8" fill="none" stroke="#87867F" stroke-width="2"/>
+          <text x="525" y="75" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Nudge every weight</text>
+          <line x1="180" y1="70" x2="228" y2="70" stroke="#141413" stroke-width="2"/>
+          <line x1="380" y1="70" x2="428" y2="70" stroke="#141413" stroke-width="2"/>
+          <path d="M525 95 L525 125 L105 125 L105 97" fill="none" stroke="#87867F" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="315" y="120" text-anchor="middle" font-family="system-ui" font-size="12" fill="#87867F">repeat, many times</text>
+          <line x1="30" y1="160" x2="690" y2="160" stroke="#D1CFC5" stroke-width="1"/>
+          <text x="30" y="195" font-family="ui-serif" font-size="16" fill="#141413">Pencil: one local note</text>
+          <rect x="30" y="210" width="190" height="55" rx="8" fill="none" stroke="#6A8CAF" stroke-width="2"/>
+          <text x="125" y="233" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Layer activity</text>
+          <text x="125" y="252" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">what lit up</text>
+          <rect x="270" y="210" width="190" height="55" rx="8" fill="none" stroke="#6A8CAF" stroke-width="2"/>
+          <text x="365" y="233" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Target</text>
+          <text x="365" y="252" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">what should follow</text>
+          <rect x="510" y="210" width="180" height="55" rx="8" fill="none" stroke="#D97757" stroke-width="2"/>
+          <text x="600" y="233" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">One write</text>
+          <text x="600" y="252" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">into the weights</text>
+          <line x1="220" y1="237" x2="268" y2="237" stroke="#141413" stroke-width="2"/>
+          <line x1="460" y1="237" x2="508" y2="237" stroke="#141413" stroke-width="2"/>
+        </svg>
+        <figcaption>Our own sketch of the contrast as the summaries describe it: the usual method loops over error and correction; the Hebbian write pairs "what lit up" with "what should follow" in one step.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>According to the summaries, the experiments used Qwen2.5 models, with the headline results on the 1.5-billion-parameter version, which is small by today's standards. Tests included: invented facts the model could not have seen in training; a "complex mathematical operator" that the authors made up, with examples shown to the model; and MCTest, a set of short children's reading-comprehension stories, where the model was shown stories and later asked to reproduce them from their titles. The comparison point was ordinary training with AdamW (a standard optimizer, the engine that decides how to nudge the weights) over 128 steps. We do not know the exact sample sizes or how many repeat runs were made.</p>
+
+      <h3>What they found</h3>
+      <p>As reported: the model recalled 98.4% of the invented facts. On the made-up operator, accuracy rose from 3.0% to 81.0% (the figure from the guided version of the method; a plain version reportedly reached 66.5%). On MCTest, the updated model reproduced all 210 stories from their titles, against none for the unchanged model. On cost, the authors report the Hebbian write took about 19.3 times less time than the full 128-step AdamW update, and the training approach used about 92 times more memory on a 0.5B model and 314 times more on a 7B model. The authors also say the method often matches or exceeds backpropagation on generalized knowledge tasks. That last claim, the surprising one, is the one we would most want to read the details of before believing.</p>
+
+      <h3>The catch</h3>
+      <p>Pencil smudges. Memorizing a story from its title is recall, not understanding, and an invented operator is a controlled test, not the messy world. We do not know from our sources how the edits interact: whether many writes pile up and interfere, whether old knowledge gets overwritten (a known risk called catastrophic forgetting), or whether it scales to large models. Nothing here shows it is safe to let a model edit itself from untrusted text. And our caveat stands: this is a summary of a summary.</p>
+
+      <p><strong>If you remember one thing:</strong> A model may not always need to be retrained to learn something; a quick, local write at the moment of reading might carry more than anyone expected, though the evidence is still early.</p>
+
+      <h2>Why it matters</h2>
+      <p>Look at the week: new models are listed almost daily, each one a fresh reprint of the book. Meanwhile a quieter line of research asks how a model could keep learning after it ships, from your documents, your corrections, your day. If edits like these hold up, assistants could become less like encyclopedias printed once and more like notebooks. That would be useful, and it would also raise real questions about privacy, error and who gets to write in the margin. On the watchlist: our tools could not read GitHub or confirm any new posts from the people we follow, so we are leaving that section out rather than padding it.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.23547">arXiv 2612.23547 (via search summaries; not opened)</a> ·
+        <a href="https://pulseaugur.com/cluster/409619-new-hebbian-update-method-boosts-llm-learning-beyond-fact-recall">PulseAugur summary</a> ·
+        <a href="https://arxivsignals.io/papers/2612.23547">ArXivSignals</a> ·
+        <a href="https://www.buildfastwithai.com/blogs/ai-news-this-week-december-13-2026">AI news this week, Dec 13 (unverified)</a> ·
+        <a href="https://llmgateway.io/timeline">LLM Gateway release timeline (unverified)</a> ·
+        <a href="https://www.fastcompany.com/section/ai-regulation">Fast Company, AI regulation (undated)</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Hebbian learning</div>
+        <div>Strengthening a connection because two things were active together: "cells that fire together wire together." Like a path worn into grass by people who keep taking the same shortcut.</div>
+      </div>
+      <dl>
+        <dt>Weights</dt><dd>The billions of numbers inside a model that hold what it has learned.</dd>
+        <dt>Backpropagation</dt><dd>The standard way of learning: measure the error, then trace blame backward to adjust each weight.</dd>
+        <dt>Catastrophic forgetting</dt><dd>When learning something new overwrites something the model knew before.</dd>
+        <dt>Open weights</dt><dd>A model whose trained numbers are published so anyone can run it, though the recipe may stay private.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>

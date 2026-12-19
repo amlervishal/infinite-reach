@@ -1,5 +1,12 @@
 [
   {
+    "num": 200,
+    "date": "2026-12-19",
+    "slug": "issues/2026-12-19.html",
+    "title": "Writing in Pencil",
+    "blurb": "A new paper asks whether a language model can learn something new in one quick local edit instead of slow retraining; plus a week of reported releases, with honest caveats."
+  },
+  {
     "num": 199,
     "date": "2026-12-18",
     "slug": "issues/2026-12-18.html",
