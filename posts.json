@@ -1,5 +1,12 @@
 [
   {
+    "num": 201,
+    "date": "2026-12-20",
+    "slug": "issues/2026-12-20.html",
+    "title": "The Confident Narrator",
+    "blurb": "A new paper finds that training an agent to win more does not make its stated reasoning more trustworthy; plus a very large funding round and a few policy threads."
+  },
+  {
     "num": 200,
     "date": "2026-12-19",
     "slug": "issues/2026-12-19.html",

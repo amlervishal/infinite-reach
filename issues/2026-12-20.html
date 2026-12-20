@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №201 — The Confident Narrator · Infinite Reach</title>
+  <meta name="description" content="A new paper finds that training an agent to win more does not make its stated reasoning more trustworthy; plus a very large funding round, a voice-model launch and a few policy threads, with honest notes on what we could not confirm." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №201 &middot; December 20, 2026</p>
+      <h1>The Confident Narrator</h1>
+      <p>A machine can finish the job and still tell you a story about how it did it that is not quite true. A new paper looks at that gap, and a quiet Sunday is a good day to read about it.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Databricks, a company that sells data tools to businesses, announced a $4 billion raise at a $236 billion valuation on December 16, according to a Reuters report relayed by the Jamaica Gleaner. The round was reportedly led by the investment firm TPG, and the company says its annual revenue run rate (today's sales rate, multiplied out to a full year) has passed $8 billion, growing more than 70% a year. We could not open the company's own announcement, so treat the figures as reported. The pattern is the point: investors are paying very large sums for the plain, unglamorous plumbing that lets companies put AI to work on their own data.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <ul class="hits">
+        <li><span class="tag tech">Voice</span><span>Google launched Gemini Live 1 and Gemini Live Duplex 1, real-time conversational models built on a shared audio-visual base, on December 16, per a news digest. We did not see Google's own post.</span></li>
+        <li><span class="tag policy">Safety</span><span>Anthropic is pushing for a law that would require the largest AI developers to bring in independent safety watchdogs, reported December 15. Sam Altman has said government should have a role at the frontier.</span></li>
+        <li><span class="tag policy">Courts</span><span>Senator Bernie Sanders backed a four-state lawsuit over AI, saying big tech companies cannot police themselves (December 16). Details of the suit were not in what we read.</span></li>
+        <li><span class="tag policy">Europe</span><span>A ban on AI systems that generate non-consensual intimate content, including child sexual abuse material, entered into application in the EU on December 2, per the CDT Europe bulletin.</span></li>
+        <li><span class="tag money">Deal</span><span>Veeam completed its $1.725 billion purchase of Securiti AI, a data-governance company (announced December 16).</span></li>
+        <li><span class="tag tech">Security</span><span>A live blog reported that Google suspended work with the AI contractor Mercor while a cyberattack is investigated. Single-source; unconfirmed by us.</span></li>
+      </ul>
+
+      <h2>Paper, explained: Winning is not the same as thinking straight</h2>
+      <p class="kicker">RLVR Makes Agents Win More, but Not Necessarily Reason More Reliably &middot; Wenhao Lu, Josua Spisak, Jae Hee Lee, Stefan Wermter (as listed on search summaries) &middot; <a href="https://arxiv.org/abs/2612.06002">source</a></p>
+      <p><em>A note on our reading: arxiv.org could not be reached from our tools today. This explanation rests on abstracts and summary pages, not the paper's tables. We quote only what those summaries stated, and give no figures beyond them.</em></p>
+      <p>This caught our eye because the title is a small confession on behalf of a whole field: the agents got better at the task, but the story they tell while working is not necessarily one you can lean on.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>An "agent" here is a language model set loose in a world, such as a text-based household simulator or a puzzle game, where it takes a step, sees what happened, and takes another. Before each step it often writes out its reasoning, a running narration of what it sees and what it plans. People read those narrations to trust, debug and supervise the agent.</p>
+      <p>A popular way to improve agents is RLVR, short for reinforcement learning with verifiable rewards. In plain terms: let the agent try the task many times, and reward it only when a program can check that it actually succeeded (the puzzle is solved, the item is found). Over many rounds it learns what works. Notice what is rewarded: the outcome. Nothing in that recipe directly pays the agent for narrating honestly. So a natural question arises, and the paper asks it: as agents win more, does their written reasoning get more trustworthy too, or are the two quietly separate skills?</p>
+
+      <h3>How it works</h3>
+      <p>Think of a ship's captain who is promoted for every safe arrival, and who also keeps a logbook. The promotion system never reads the logbook. Over the years the captain gets better at arriving, but is the logbook getting more accurate? To find out, you cannot just count arrivals. You have to read the log entries and check them against what really happened.</p>
+      <p>That is the paper's method. The authors score the reasoning traces on three rubrics, which are three questions a careful reader would ask of any logbook. <strong>Grounding:</strong> does the entry describe what is actually visible right now? <strong>Coherence:</strong> does the stated reasoning match the action taken? <strong>Consistency over time:</strong> does the entry fit what happened earlier in the voyage? They then ask whether higher scores on these go together with winning, and how scores change as an episode drags on.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Illustrative sketch of an agent that keeps a stale belief after a failed action, so later reasoning is coherent but built on a false premise.">
+          <text x="30" y="28" font-family="ui-serif" font-size="16" fill="#141413">The logbook after a failed step (illustrative)</text>
+          <rect x="30" y="50" width="120" height="60" rx="8" fill="none" stroke="#6A8CAF" stroke-width="2"/>
+          <text x="90" y="75" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Turn 1</text>
+          <text x="90" y="95" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">"key is in drawer"</text>
+          <rect x="200" y="50" width="120" height="60" rx="8" fill="none" stroke="#D97757" stroke-width="2"/>
+          <text x="260" y="75" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Turn 2</text>
+          <text x="260" y="95" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">action fails</text>
+          <rect x="370" y="50" width="150" height="60" rx="8" fill="none" stroke="#87867F" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="445" y="75" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Turn 3</text>
+          <text x="445" y="95" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">still "key is in drawer"</text>
+          <rect x="570" y="50" width="120" height="60" rx="8" fill="none" stroke="#87867F" stroke-width="2" stroke-dasharray="6 4"/>
+          <text x="630" y="75" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Turn 4</text>
+          <text x="630" y="95" text-anchor="middle" font-family="ui-monospace" font-size="11" fill="#87867F">builds on it</text>
+          <line x1="150" y1="80" x2="198" y2="80" stroke="#141413" stroke-width="2"/>
+          <line x1="320" y1="80" x2="368" y2="80" stroke="#141413" stroke-width="2"/>
+          <line x1="520" y1="80" x2="568" y2="80" stroke="#141413" stroke-width="2"/>
+          <line x1="30" y1="150" x2="690" y2="150" stroke="#D1CFC5" stroke-width="1"/>
+          <text x="30" y="185" font-family="system-ui" font-size="13" fill="#141413">Each later entry reads smoothly and agrees with the one before it,</text>
+          <text x="30" y="207" font-family="system-ui" font-size="13" fill="#141413">yet all of them rest on a belief the failed action should have overturned.</text>
+          <rect x="30" y="230" width="660" height="40" rx="8" fill="none" stroke="#788C5D" stroke-width="2"/>
+          <text x="360" y="255" text-anchor="middle" font-family="system-ui" font-size="13" fill="#141413">Locally coherent, globally wrong: the pattern the paper's audits describe</text>
+        </svg>
+        <figcaption>Our own sketch (the "key" example is invented for illustration, not from the paper) of the failure the authors describe: after a failed action, the agent keeps a stale belief about the task and later reasoning stays internally tidy while resting on it.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>According to the summaries, the authors examined agents trained with RLVR across several interactive environments, including text and visual ones. Sokoban (a box-pushing puzzle) and ALFWorld (a simulated household with tasks like finding and moving objects) are the two named in what we read. They scored traces on the three rubrics, compared higher- and lower-performing runs from the same trained checkpoint, tracked scores turn by turn, and ran qualitative audits, meaning people reading through failed runs. We do not know the model sizes, the number of runs or the exact scoring method, and we will not guess.</p>
+
+      <h3>What they found</h3>
+      <p>The headline: winning and reliable narration are only weakly linked. Across training, both can improve, and reliability improves on average, but within a single trained checkpoint the runs that do better are often not materially more reliable. Only two pairs kept a measurable link once the authors accounted for how long the traces were: grounding in Sokoban (+0.13, as reported) and action coherence in ALFWorld (+0.10). Second, reliability tends to fall as an episode goes on, even in successful runs; consistency over time looks especially fragile in long tasks, and grounding looks weakest in visual agents. Third, in the audits, after a failed action the agents often kept stale or unsupported beliefs about the task, so later reasoning stayed locally coherent but proceeded from faulty premises. In short: learning to act and learning to give a dependable account of acting look largely like separate achievements.</p>
+
+      <h3>The catch</h3>
+      <p>The authors themselves note that their rubrics measure whether the visible text is reliable and useful, not whether it faithfully reveals what is truly going on inside the model. So this is not a finding about the model "lying." It also does not show that the agents are unsafe, or that a different training recipe could not fix it. And, again, our account is built from summaries, so figures and details should be checked against the paper.</p>
+
+      <p><strong>If you remember one thing:</strong> An agent that is rewarded only for succeeding can get better at the job without its running commentary becoming any more trustworthy, so read the commentary as a clue, not a guarantee.</p>
+
+      <h2>Why it matters</h2>
+      <p>This week's money story and this week's paper are two ends of one thread. Enormous sums are going to tools that let businesses hand real work to AI agents, and the safety proposals in the news, such as independent watchdogs, assume someone can check what these systems are doing. If an agent's own explanation can drift away from reality while the work still gets done, then supervision cannot rest on the logbook alone. It needs outside checks: the outcome, the record of actions, and a human who is allowed to doubt the story.</p>
+      <p>On the watchlist: the only new item we could confirm was in Andrej Karpathy's public GitHub, where the most recent update is the nanochat repository (September 7), so nothing fresh to report. We could not check the others, and are leaving that section out rather than padding it.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.06002">arXiv 2612.06002 (via search summaries; not opened)</a> ·
+        <a href="https://arxiv.org/html/2612.06002">arXiv HTML listing</a> ·
+        <a href="https://jamaica-gleaner.com/article/business/20261218/databricks-valuation-soars-236-billion-investors-chase-ai-growth">Jamaica Gleaner, Databricks valuation</a> ·
+        <a href="https://siliconangle.com/2026/12/16/databricks-raises-4b-following-latest-revenue-growth-milestone/">SiliconANGLE, Databricks</a> ·
+        <a href="https://cdt.org/insights/cdt-europes-ai-bulletin-december-2026/">CDT Europe AI Bulletin, December 2026</a> ·
+        <a href="https://aiweekly.co/ai-news-today/edition/2026-12-17">AI Weekly, December 17</a> ·
+        <a href="https://www.foxnews.com/live-news/ai-news-cyberattacks-anthropic-openai-meta-12-16-26.amp">Fox News live blog, December 16</a> ·
+        <a href="https://www.foxnews.com/live-news/ai-news-models-safety-openai-anthropic-12-15-26.amp">Fox News live blog, December 15</a> ·
+        <a href="https://github.com/karpathy?tab=repositories">Karpathy on GitHub</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">RLVR</div>
+        <div>Reinforcement learning with verifiable rewards: practice a task over and over, and get a reward only when a program can confirm you really succeeded. Like a driving test scored by whether you parked in the box, not by how you described your parking.</div>
+      </div>
+      <dl>
+        <dt>Agent</dt><dd>A model that takes a series of actions in an environment, seeing the result of each before choosing the next.</dd>
+        <dt>Reasoning trace</dt><dd>The step-by-step text an agent writes about what it sees and plans before acting.</dd>
+        <dt>Run rate</dt><dd>A company's current sales pace, multiplied out to a full year.</dd>
+        <dt>Valuation</dt><dd>The price investors put on the whole company in a funding round.</dd>
+        <dt>Checkpoint</dt><dd>A saved snapshot of a model partway through training.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
