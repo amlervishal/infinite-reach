@@ -1,5 +1,12 @@
 [
   {
+    "num": 202,
+    "date": "2026-12-22",
+    "slug": "issues/2026-12-22.html",
+    "title": "A Sentence, All at Once",
+    "blurb": "A new paper asks whether a language model can write a whole passage at once instead of word by word; plus a few reported releases, with honest notes on what we could not confirm."
+  },
+  {
     "num": 201,
     "date": "2026-12-20",
     "slug": "issues/2026-12-20.html",

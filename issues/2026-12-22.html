@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №202 — A Sentence, All at Once · Infinite Reach</title>
+  <meta name="description" content="A new paper asks whether a language model can write a whole passage at once instead of word by word; plus a handful of reported releases, with honest notes on what we could not confirm." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №202 &middot; Tuesday, December 22, 2026</p>
+      <h1>A Sentence, All at Once</h1>
+      <p>Almost every chatbot you have used writes one word at a time, left to right, like a person typing. A new paper asks whether that is a law of nature or just a habit. It is a quiet day for news, so we spend the time there.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Researchers at Black Forest Labs have published a recipe for training a "language flow model", a kind of text generator that drafts many words in parallel and then polishes them together, instead of writing strictly one word after another. They trained an 8-billion-parameter version on roughly one trillion words of open data, and report that it holds its own against other experimental parallel-writing models on maths, code and instruction-following, and that it can be sped up by as much as 13 times. It is a preprint (not yet peer reviewed), and the claim is "competitive with similar experiments", not "better than the chatbots you use today". But it is a serious attempt at a different way to build the same thing, and different ways are how the field moves.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: we could not open lab announcement pages this morning, so these items come from release trackers and are reported, not independently confirmed.</em></p>
+      <ul class="hits">
+        <li><span class="tag tech">Release</span><span>Release trackers list OpenAI's "GPT-6.3 Astra" as launched on December 11; at least one tracker says OpenAI had not announced it, so treat the date and name as unconfirmed.</span></li>
+        <li><span class="tag tech">Open models</span><span>Trackers also list Amazon's "Ergo" (described as its first in-house open-weight model, meaning the trained numbers are public), Alibaba's Qwen4-35B-A3B and MiniMax M4 among December arrivals.</span></li>
+        <li><span class="tag tech">Release</span><span>Trackers list a Google DeepMind cybersecurity model dated December 16, self-reported and not confirmed elsewhere; we covered the earlier gated-model story in Issue №198.</span></li>
+        <li><span class="tag money">Timing</span><span>One December tracker says Anthropic's next frontier model had its pretraining delayed by at least six weeks, pointing to early 2027. This is a rumour; we found no confirmation.</span></li>
+      </ul>
+
+      <h2>Paper, explained: Writing a whole passage at once</h2>
+      <p class="kicker">Towards Training Your Language Flow Model from Scratch &middot; Abdessaied, Addanki, Sauer, Podell, Rombach (Black Forest Labs) &middot; <a href="https://arxiv.org/abs/2612.06003">source</a></p>
+      <p>Most of this magazine's papers tweak how a chatbot thinks. This one questions how it <em>writes</em>. That is rarer, and worth a slow look.</p>
+      <p><em>Honesty note: we could not open the full paper this morning. What follows rests on its abstract as reproduced on arXiv and Hugging Face. Specific claims below are the authors' own, and the surrounding background is general explanation, not a claim about their internals.</em></p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>A standard language model is "autoregressive": it picks the next word, adds it to the page, then picks the one after. It is reliable and well understood, but it has a built-in speed limit. Word 50 cannot start until word 49 is finished, so you cannot simply hire more workers to go faster.</p>
+      <p>Researchers have long wondered about the alternative: draft the whole passage in parallel and refine it. Image generators already work this way. They start from noise and clean it up over several passes ("diffusion"). Text is harder, because pictures are smooth (a pixel can be slightly lighter) while words are discrete (there is no "slightly more cat"). The leading text version so far is "discrete diffusion", where words are masked out and filled back in. Its known weakness: when it fills in many blanks at once, quality tends to fall off, because each guess ignores what the others are guessing.</p>
+
+      <h3>How it works</h3>
+      <p>Think of a room of people trying to write a poem together. The word-by-word approach is one person writing a line while the others watch. Discrete diffusion is everyone shouting words into blank spaces at the same time; if they cannot hear each other, the lines clash. A <strong>flow model</strong> is closer to everyone holding a smudgy, rough draft and gently nudging it, together, step by step, toward a clean version.</p>
+      <p>Technically, that means giving each word a continuous "embedding" (a list of numbers that stands for the word) and training the model to move noisy embeddings toward the right ones, a method called flow matching. According to the abstract, the recipe is "shaped by the noise level at which a token can be decoded from its noisy embedding", in plain terms: how much blur can a word's numbers carry before you can no longer tell which word it was. Training is arranged around that threshold. The authors call their method variational flow matching.</p>
+
+      <h3>What they actually did</h3>
+      <p>Two experiments are described. First, a controlled comparison at 1 billion parameters (the model's adjustable dials) with identical data, tokenizer and training budget for flow and discrete-diffusion versions, so the only difference is the method. Second, a large model, FLUNG 8B, trained on roughly 1 trillion tokens (chunks of words) of open-source data only, then compared with open-source discrete-diffusion baselines on mathematical reasoning, code generation and instruction following. They also "distilled" it, meaning they trained a faster student to imitate it.</p>
+
+      <h3>What they found</h3>
+      <p>In the controlled 1B comparison, the flow model "keeps its quality under parallel decoding far better than discrete diffusion", which is exactly the weakness described above. At 8B, the model is competitive with open-source discrete-diffusion baselines on all three task types, and distillation reaches speed-ups of up to 13 times against the full model.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Two ways of writing: word by word, versus a whole rough draft refined together over several passes">
+          <rect x="0" y="0" width="720" height="300" fill="none"/>
+          <text x="20" y="28" font-family="ui-serif, Georgia, serif" font-size="17" fill="#141413">Word by word</text>
+          <g font-family="ui-monospace, monospace" font-size="12" fill="#141413" text-anchor="middle">
+            <rect x="20" y="42" width="80" height="44" rx="6" fill="#fff" stroke="#D1CFC5"/><text x="60" y="69">The</text>
+            <rect x="120" y="42" width="80" height="44" rx="6" fill="#fff" stroke="#D1CFC5"/><text x="160" y="69">cat</text>
+            <rect x="220" y="42" width="80" height="44" rx="6" fill="#fff" stroke="#D1CFC5"/><text x="260" y="69">sat</text>
+            <rect x="320" y="42" width="80" height="44" rx="6" fill="none" stroke="#D97757" stroke-dasharray="4 3"/><text x="360" y="69" fill="#D97757">?</text>
+            <rect x="420" y="42" width="80" height="44" rx="6" fill="none" stroke="#D1CFC5" stroke-dasharray="4 3"/>
+            <rect x="520" y="42" width="80" height="44" rx="6" fill="none" stroke="#D1CFC5" stroke-dasharray="4 3"/>
+          </g>
+          <path d="M100 64 H118 M200 64 H218 M300 64 H318" stroke="#D97757" stroke-width="2" fill="none"/>
+          <text x="20" y="112" font-family="system-ui, sans-serif" font-size="12" fill="#87867F">Each word waits for the one before it.</text>
+
+          <text x="20" y="160" font-family="ui-serif, Georgia, serif" font-size="17" fill="#141413">All at once, then refined</text>
+          <g font-family="ui-monospace, monospace" font-size="12" fill="#141413" text-anchor="middle">
+            <g opacity="0.35"><rect x="20" y="176" width="80" height="40" rx="6" fill="#6A8CAF" opacity="0.25"/><rect x="120" y="176" width="80" height="40" rx="6" fill="#6A8CAF" opacity="0.25"/><rect x="220" y="176" width="80" height="40" rx="6" fill="#6A8CAF" opacity="0.25"/><rect x="320" y="176" width="80" height="40" rx="6" fill="#6A8CAF" opacity="0.25"/></g>
+            <text x="60" y="201" fill="#87867F">~~~</text><text x="160" y="201" fill="#87867F">~~~</text><text x="260" y="201" fill="#87867F">~~~</text><text x="360" y="201" fill="#87867F">~~~</text>
+            <rect x="440" y="176" width="40" height="40" rx="6" fill="none" stroke="none"/>
+          </g>
+          <path d="M410 196 H460" stroke="#788C5D" stroke-width="2" fill="none"/>
+          <polygon points="460,191 470,196 460,201" fill="#788C5D"/>
+          <g font-family="ui-monospace, monospace" font-size="12" fill="#141413" text-anchor="middle">
+            <rect x="480" y="176" width="55" height="40" rx="6" fill="#fff" stroke="#788C5D"/><text x="507" y="201">The</text>
+            <rect x="545" y="176" width="55" height="40" rx="6" fill="#fff" stroke="#788C5D"/><text x="572" y="201">cat</text>
+            <rect x="610" y="176" width="55" height="40" rx="6" fill="#fff" stroke="#788C5D"/><text x="637" y="201">sat</text>
+          </g>
+          <text x="20" y="244" font-family="system-ui, sans-serif" font-size="12" fill="#87867F">A rough draft of every word exists from the start; a few shared passes sharpen it.</text>
+          <text x="20" y="276" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">Illustration of the general idea only, not a diagram from the paper.</text>
+        </svg>
+        <figcaption>Left-to-right writing makes the whole sentence wait on each word. A flow model keeps a blurry version of every word at once and sharpens them together. Our own illustration, not the authors' figure.</figcaption>
+      </figure>
+
+      <h3>The catch</h3>
+      <p>Several, and we want to be plain about them. "Competitive with open-source discrete-diffusion baselines" is not a comparison with today's best word-by-word chatbots, and the abstract does not claim one. The 13x speed-up is "up to", measured after distillation, against the authors' own full model. This is one team's preprint with no independent replication. And we have not read the full results tables, so we cannot tell you where it does badly.</p>
+
+      <p><strong>If you remember one thing:</strong> Writing a passage all at once rather than word by word is starting to look like a workable engineering option, but so far only against other experiments of its kind.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet. Our tools could not read GitHub or personal sites this morning, so we cannot say who has published what.</em></p>
+      <ul class="hits">
+        <li><span class="tag tech">Dwarkesh</span><span>An Apple Podcasts listing shows a recent Dwarkesh Podcast episode with Jensen Huang, marked "1 day ago" with no date we could verify. Worth a look if it is new to you. <a href="https://podcasts.apple.com/lc/podcast/dwarkesh-podcast/id1516093381">link</a></span></li>
+      </ul>
+
+      <h2>Why it matters</h2>
+      <p>The chatbots most people use all share one design choice, and everything about their cost and speed follows from it. When a credible alternative appears, even a modest one, it hints at a future where answers arrive faster and cheaper, or where the design is mixed with the old one. Nothing here means that future has arrived. It means one more door has been tried and found, so far, not locked. We would also rather tell you about a day we could only half-verify than dress it up.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.06003">arXiv 2612.06003 (abstract)</a> ·
+        <a href="https://huggingface.co/papers/2612.06003">Hugging Face paper page</a> ·
+        <a href="https://bfl.ai/research/flung">Black Forest Labs: FLUNG</a> ·
+        <a href="https://thursdai.news/releases/2026-12">ThursdAI December releases</a> ·
+        <a href="https://essamamdani.com/blog/ai-model-releases-december-2026">AI model releases, December 2026</a> ·
+        <a href="https://qcode.cc/en/ai-model-releases-december-2026.md">AI Model Releases in December 2026</a> ·
+        <a href="https://podcasts.apple.com/lc/podcast/dwarkesh-podcast/id1516093381">Dwarkesh Podcast</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Autoregressive</div>
+        <div>Writing one piece at a time, each depending on everything before it, like laying bricks in a row. Most chatbots work this way.</div>
+      </div>
+      <dl>
+        <dt>Diffusion</dt><dd>Start with noise and clean it up over several passes, as a photo developing in a tray.</dd>
+        <dt>Flow matching</dt><dd>A way of training a model to nudge a rough draft smoothly toward a finished one.</dd>
+        <dt>Embedding</dt><dd>A list of numbers standing in for a word, so a model can do arithmetic on it.</dd>
+        <dt>Distillation</dt><dd>Training a small, fast student to imitate a big, slow teacher.</dd>
+        <dt>Preprint</dt><dd>A paper shared publicly before other experts have checked it.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
