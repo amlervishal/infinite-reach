@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №203 — Think Only When Something Looks Wrong · Infinite Reach</title>
+  <meta name="description" content="A deployed assistant that follows a fixed plan and only calls on its expensive reasoning when something looks off; plus a few honestly labelled items from a thin news morning." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №203 &middot; Wednesday, December 23, 2026</p>
+      <h1>Think Only When Something Looks Wrong</h1>
+      <p>Good professionals do not deliberate over every step of a routine job. They follow the checklist and stop to think when something looks off. A new paper asks whether software assistants can work the same way, and reports results from a real, running product. It is a thin news morning, so we spend the time there.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Three researchers at MiQ Digital, an advertising-technology company, describe a way to run a team of AI assistants more cheaply. Instead of asking an expensive language model "what should we do next?" at every single step, the system makes a plan up front and follows it, calling the model again only when a simple rule spots something unusual or just before a consequential hand-off. On 400 live questions from a real advertising assistant, scored by domain experts, they report about 40% lower cost and half the typical delay compared with the step-by-step approach, at similar quality. It is a preprint (not yet peer reviewed) from one company's own product, so treat it as a promising field report, not a settled result.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: several lab sites and trackers could not be opened this morning, so these items rest on search-result summaries and are reported, not independently confirmed.</em></p>
+      <ul class="hits">
+        <li><span class="tag tech">Open models</span><span>A release tracker lists Alibaba's Qwen4-35B-A3B as December 4 and its newest entry; we could not open Alibaba's own announcement. <a href="https://www.nocode.mba/ai-release-tracker">tracker</a></span></li>
+        <li><span class="tag tech">Research</span><span>A new paper on long-video agents, VideoTBA, gives the agent a clock, so it chooses how thoroughly to watch based on how long the user is willing to wait (budgets of 15 to 120 seconds). <a href="https://arxiv.org/abs/2612.30006">arXiv</a></span></li>
+        <li><span class="tag money">Funding</span><span>A funding-news listing for December 21 reports Korean startup Dalpha raising $35 million to build models that predict human behaviour; we saw only the listing. <a href="https://techstartups.com/2026/12/21/startup-funding-news-today-december-21-2026-silicon-innovation-catharos-sablefell-dalpha-sterling-more/">listing</a></span></li>
+        <li><span class="tag money">Funding</span><span>A weekly roundup says Isomorphic Labs, the drug-discovery company linked to Alphabet, secured $5 billion. That item dates from mid-November, so it is older than our usual window; we mention it because it is large. <a href="https://aifunding.me/insights/december-2026">roundup</a></span></li>
+        <li><span class="tag policy">Policy</span><span>Nothing dated this week turned up in our searches. We would rather say so than dress up an older item as news.</span></li>
+      </ul>
+
+      <h2>Paper, explained: Reasoning on Demand</h2>
+      <p class="kicker">Reasoning on Demand for Production Multi-Agent Assistants &middot; Kumar, Dhawan, Kulkarni (MiQ Digital) &middot; <a href="https://arxiv.org/abs/2612.06883">source</a></p>
+      <p>Most papers we cover are lab experiments. This one is a report from a product people actually use, and it is about something unglamorous and important: the bill. Every time an AI model "thinks", someone pays for it and someone waits for it.</p>
+      <p><em>Honesty note: we could not open the full paper this morning (arXiv was unreachable from our tools). What follows rests on the abstract as quoted in search results, plus general background. Specific claims are the authors' own; the explanation of ideas around them is ours.</em></p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Many modern assistants are not one model but a team of "agents": small specialised helpers, one that pulls up campaign data, one that writes a summary, one that checks a budget. Someone has to decide which helper acts next. That coordinator job is itself done by a language model, and there are two common ways to do it.</p>
+      <p>The first, called ReAct (short for "reason, then act"), asks the model to think at every step: look at what just happened, decide what to do next, repeat. It is flexible, because it can react to surprises. It is also slow and costly, because you pay for a round of thinking at every step, even when nothing surprising happens. The second approach makes a full plan once, at the start, and then just executes it. That is cheap, but brittle: the plan is made before you have seen what actually happens, so one unexpected result can send everything off course.</p>
+
+      <h3>How it works</h3>
+      <p>Picture an airline pilot. On a routine flight, the pilot does not reinvent the route every minute. They follow the flight plan and the checklists. But when an alarm sounds, or before a consequential moment like landing, they stop and think hard.</p>
+      <p>The authors' idea, which they call Reasoning on Demand, works like that. Step one: make a plan up front, as in the cheap approach. Step two: carry it out step by step with no further deliberation. Step three: keep a few simple rules watching for trouble, for instance a result that is empty or far outside the usual range. Step four: only when a rule fires, or just before a consequential hand-off from one helper to another, pause and call the language model to reconsider. In pilot terms, autopilot most of the time, and a human at the controls when it matters.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Two rows of steps. Top row: a model thinks at every step. Bottom row: the plan runs on its own and the model is called only at two flagged steps.">
+          <text x="20" y="28" font-family="ui-serif, Georgia, serif" font-size="17" fill="#141413">Think at every step</text>
+          <g font-family="ui-monospace, monospace" font-size="11" fill="#141413" text-anchor="middle">
+            <rect x="20" y="44" width="90" height="44" rx="6" fill="#D97757" opacity="0.85"/><text x="65" y="71" fill="#fff">think</text>
+            <rect x="140" y="44" width="90" height="44" rx="6" fill="#D97757" opacity="0.85"/><text x="185" y="71" fill="#fff">think</text>
+            <rect x="260" y="44" width="90" height="44" rx="6" fill="#D97757" opacity="0.85"/><text x="305" y="71" fill="#fff">think</text>
+            <rect x="380" y="44" width="90" height="44" rx="6" fill="#D97757" opacity="0.85"/><text x="425" y="71" fill="#fff">think</text>
+            <rect x="500" y="44" width="90" height="44" rx="6" fill="#D97757" opacity="0.85"/><text x="545" y="71" fill="#fff">think</text>
+          </g>
+          <path d="M110 66 H138 M230 66 H258 M350 66 H378 M470 66 H498" stroke="#87867F" stroke-width="2" fill="none"/>
+          <text x="20" y="112" font-family="system-ui, sans-serif" font-size="12" fill="#87867F">Flexible, but every step pays for a round of thinking.</text>
+
+          <text x="20" y="170" font-family="ui-serif, Georgia, serif" font-size="17" fill="#141413">Reasoning on Demand</text>
+          <g font-family="ui-monospace, monospace" font-size="11" fill="#141413" text-anchor="middle">
+            <rect x="20" y="186" width="90" height="44" rx="6" fill="#fff" stroke="#788C5D"/><text x="65" y="213">follow plan</text>
+            <rect x="140" y="186" width="90" height="44" rx="6" fill="#fff" stroke="#788C5D"/><text x="185" y="213">follow plan</text>
+            <rect x="260" y="186" width="90" height="44" rx="6" fill="#D97757" opacity="0.85"/><text x="305" y="213" fill="#fff">think</text>
+            <rect x="380" y="186" width="90" height="44" rx="6" fill="#fff" stroke="#788C5D"/><text x="425" y="213">follow plan</text>
+            <rect x="500" y="186" width="90" height="44" rx="6" fill="#D97757" opacity="0.85"/><text x="545" y="213" fill="#fff">think</text>
+          </g>
+          <path d="M110 208 H138 M230 208 H258 M350 208 H378 M470 208 H498" stroke="#87867F" stroke-width="2" fill="none"/>
+          <text x="305" y="252" font-family="system-ui, sans-serif" font-size="11" fill="#6A8CAF" text-anchor="middle">rule flags an oddity</text>
+          <text x="545" y="252" font-family="system-ui, sans-serif" font-size="11" fill="#6A8CAF" text-anchor="middle">before a hand-off</text>
+          <text x="20" y="284" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">Our own illustration of the idea; placement of the "think" steps is invented for the picture, not taken from the paper.</text>
+        </svg>
+        <figcaption>Same job, two ways. Thinking is the expensive step, so the savings come from skipping it when nothing looks wrong.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>The setting is a deployed assistant in programmatic advertising (the automated buying and selling of online ad space). The team compared three coordinators on 400 live queries, answers scored by domain experts: the think-at-every-step approach, the plan-once approach, and Reasoning on Demand.</p>
+
+      <h3>What they found</h3>
+      <p>According to the abstract, Reasoning on Demand matched the plan-once approach on cost and the step-by-step approach on answer quality, at roughly 40% lower cost and half the median latency (the typical wait) of the step-by-step approach. In everyday terms: close to the thoroughness of always thinking, close to the price of never thinking.</p>
+
+      <h3>The catch</h3>
+      <p>It has limits, and a third-party summary of the paper notes the main one: the system can only wake up when a rule notices something. A plan that is quietly wrong but throws no obvious error will sail through, just as a pilot on autopilot will not react to a problem no alarm reports. The result also comes from one company's product in one industry, with 400 queries, and has not been independently reproduced. We have not seen the full results tables.</p>
+
+      <p><strong>If you remember one thing:</strong> A lot of the cost of AI assistants is thinking nobody needed, and one real deployment reports that thinking only when something looks wrong cuts the bill by about 40% without much loss in quality.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet, or at least unverifiable. GitHub and several personal sites were blocked from our tools this morning, so we cannot tell you who has published what.</em></p>
+      <ul class="hits">
+        <li><span class="tag tech">Dwarkesh</span><span>A podcast-hosting page lists an episode dated December 16 of roughly 1 hour 24 minutes, but with no usable title, so we cannot say who the guest is. Check the feed before relying on it. <a href="https://www.spreaker.com/episode/dwarkesh-patel--77090542">listing</a></span></li>
+      </ul>
+
+      <h2>Why it matters</h2>
+      <p>The first wave of AI assistants was about whether they could do a task at all. The second is about whether they can do it at a price and speed a business will pay for, and that is where ideas like this live. Quietly, the field is learning to spend intelligence the way people do: lightly on routine, heavily on the exceptions. If that holds up beyond one company, assistants get cheaper and faster for everyone, and the interesting question becomes how well their "something looks wrong" alarms are designed. We would also rather tell you about a day we could only half-verify than pad it.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.06883">arXiv 2612.06883, Reasoning on Demand</a> ·
+        <a href="https://www.opentrain.ai/papers/reasoning-on-demand-for-production-multi-agent-assistants--arxiv-2612.06883/">OpenTrain summary</a> ·
+        <a href="https://arxiv.org/abs/2612.30006">arXiv 2612.30006, VideoTBA</a> ·
+        <a href="https://www.nocode.mba/ai-release-tracker">AI release tracker</a> ·
+        <a href="https://techstartups.com/2026/12/21/startup-funding-news-today-december-21-2026-silicon-innovation-catharos-sablefell-dalpha-sterling-more/">Startup funding news, Dec 21</a> ·
+        <a href="https://aifunding.me/insights/december-2026">December 2026 AI funding roundup</a> ·
+        <a href="https://www.spreaker.com/episode/dwarkesh-patel--77090542">Dwarkesh Patel listing</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Latency</div>
+        <div>The wait between asking and getting an answer, like the pause after you press the lift button.</div>
+      </div>
+      <dl>
+        <dt>Agent</dt><dd>A piece of software that takes actions on your behalf, not just answers questions.</dd>
+        <dt>ReAct</dt><dd>"Reason, then act": the model thinks before each step, then does it, then thinks again.</dd>
+        <dt>Multi-agent</dt><dd>Several specialised helpers working as a team, with a coordinator choosing who acts next.</dd>
+        <dt>Preprint</dt><dd>A paper shared publicly before other experts have checked it.</dd>
+        <dt>Open-weight model</dt><dd>A model whose trained numbers are published, so anyone can run it.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
