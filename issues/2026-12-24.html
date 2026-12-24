@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №204 — The Apprentice at the Beamline · Infinite Reach</title>
+  <meta name="description" content="A new paper reports an assistant that learned a physicist's craft from the expert's own analyses and now helps run a synchrotron experiment; plus a new pair of models and a few honestly labelled items." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №204 &middot; Thursday, December 24, 2026</p>
+      <h1>The Apprentice at the Beamline</h1>
+      <p>Much of expert work is judgment that lives in people's heads and never makes it into a manual. This morning we look at a paper that tries to pass some of that judgment to a software assistant the way a workshop apprentice learns: by watching the expert do real jobs. Around it, one new model release and a few smaller items.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>On December 21, Anthropic released two new models, Claude Opus 5.6 and Claude Sonnet 5.6. Anthropic's own release note says both improve on the previous generation for coding and professional work: Opus for long jobs that need little supervision (such as auditing a large codebase), Sonnet for high-volume everyday tasks. Prices per unit of use are unchanged from the earlier versions, and Sonnet 5.6 is also available on the free plan. Benchmark scores are the company's own, and press accounts disagree slightly on the figures, so we leave them out. The practical point: the same price now buys a somewhat more capable assistant, which is how this field has mostly moved.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: several sites, including arXiv's own pages and some news outlets, could not be opened from our tools this morning. Items below rest partly on search-result summaries and are reported, not independently confirmed.</em></p>
+      <ul class="hits">
+        <li><span class="tag tech">Models</span><span>Anthropic's note also lists changes for developers: structured outputs no longer guarantee a match to the requested format, and in Sonnet 5.6 the model's step-by-step "thinking" is always on. <a href="https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6">release note</a></span></li>
+        <li><span class="tag tech">Models</span><span>Press coverage says Opus 5.6 ships with stricter safeguards in high-risk areas such as biology and cybersecurity. Anthropic's release note, as we could read it, does not describe these, so treat it as reported. <a href="https://freepressjournal.in/tech/anthropic-launches-claude-opus-56-sonnet-56-with-stricter-safeguards-heres-whats-new">report</a></span></li>
+        <li><span class="tag money">Funding</span><span>Databricks, the data-and-AI software company, reportedly raised $4 billion at a $236 billion valuation, led by TPG, with annual revenue said to exceed $8 billion. The report is dated December 16, and we could not reach the company's own announcement. <a href="https://siliconangle.com/2026/12/16/databricks-raises-4b-following-latest-revenue-growth-milestone/">SiliconANGLE</a></span></li>
+        <li><span class="tag policy">Policy</span><span>A digest reports that the EU AI Act's ban on systems that generate non-consensual intimate imagery began to apply on December 2, and that the UK's AI Security Institute published first drafts of three voluntary best practices for frontier AI. Secondary summary only. <a href="https://cdt.org/insights/cdt-europes-ai-bulletin-december-2026/">CDT Europe</a></span></li>
+        <li><span class="tag policy">Policy</span><span>As of mid-December, a summary says the US Congress had passed no federal AI law and no law overriding state rules. <a href="https://fourweekmba.com/ai-rules-this-week-5-moves-in-4-days-from-sb-27-to-the-uk/">summary</a></span></li>
+      </ul>
+
+      <h2>Paper, explained: An Apprentice for the Beamline</h2>
+      <p class="kicker">Language-model agents trained on expert analyses reconstruct coherent X-ray diffraction data &middot; D. Simonne and collaborators, ESRF (the European Synchrotron) &middot; <a href="https://arxiv.org/abs/2612.35577">source</a></p>
+      <p>Most AI-and-science headlines are about a model that can answer exam questions. This paper is about something more modest and more useful: a working assistant, running at a real physics facility, doing a chore that normally eats a specialist's days. It was posted on December 21.</p>
+      <p><em>Honesty note: arXiv could not be opened from our tools this morning. What follows rests on the abstract as relayed in search results (which agreed with the arXiv listing on the core claims), plus general background. The figures are the authors' own and we have not seen the full tables.</em></p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>A synchrotron is a giant ring in which electrons travel at nearly the speed of light and throw off extremely bright X-rays. Scientists aim those X-rays at a tiny sample, such as a nanoscale crystal, and record the pattern of scattered light, called a diffraction pattern. The pattern is not a picture. To get an image of the crystal's inside, including how it is strained or stretched, you must run a computation that works backwards from the pattern to the object. This particular technique is called coherent diffraction imaging.</p>
+      <p>The backwards computation is fiddly. It is a sequence of algorithms, each with settings, and an experienced scientist adjusts them scan by scan: this one needs more rounds, that one needs a different starting guess, that one is junk and should be thrown away. Every scan is slightly different, and the know-how is rarely written down. A fixed recipe does not cope. According to the abstract, an expert's fixed sequence of algorithms, applied without per-scan decisions, solved only about a quarter of the strained scans.</p>
+
+      <h3>How it works</h3>
+      <p>Think of a master baker and an apprentice. You cannot hand the apprentice a recipe card that says "bake until done". But if the apprentice watches the baker work through many real loaves, noting why each change was made, they build up a set of rules of thumb: "if the crust browns fast, drop the heat".</p>
+      <p>The authors do the software version. An expert's analyses of real scans, including the choices made along the way, are given to a language-model agent, meaning a model that can take actions, here by running code and submitting jobs to the facility's computing cluster. The agent works through scans, and what it learns is distilled into <em>skills</em>: written, reusable notes in a standard format saying when and how to apply each step. Notably, the model itself is not rebuilt; the learning lives in those notes. The paper reports that the underlying model was Claude Opus 5.5, run in Claude Code, Anthropic's coding tool.</p>
+      <p>That design has a neat consequence, which the authors test: if the skills are just notes, you can hand them to a fresh agent that has never done a scan and see whether the know-how transfers, like giving a new hire the apprentice's notebook.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Flow diagram: expert analyses feed a trained agent, which writes down skills; a fresh agent reads the skills and reconstructs scans, and beamline users give feedback that extends the skills.">
+          <g font-family="system-ui, sans-serif" font-size="13" fill="#141413" text-anchor="middle">
+            <rect x="20" y="40" width="150" height="64" rx="8" fill="#fff" stroke="#D1CFC5"/>
+            <text x="95" y="68">Expert's analyses</text><text x="95" y="88" font-size="11" fill="#87867F">of real scans</text>
+            <rect x="215" y="40" width="150" height="64" rx="8" fill="#D97757" opacity="0.88"/>
+            <text x="290" y="68" fill="#fff">Trained agent</text><text x="290" y="88" font-size="11" fill="#fff">works, learns</text>
+            <rect x="410" y="40" width="130" height="64" rx="8" fill="#fff" stroke="#788C5D" stroke-width="2"/>
+            <text x="475" y="68">Written skills</text><text x="475" y="88" font-size="11" fill="#87867F">reusable notes</text>
+            <rect x="570" y="40" width="130" height="64" rx="8" fill="#6A8CAF" opacity="0.9"/>
+            <text x="635" y="68" fill="#fff">Fresh agent</text><text x="635" y="88" font-size="11" fill="#fff">reads notes only</text>
+          </g>
+          <path d="M170 72 H213 M365 72 H408 M540 72 H568" stroke="#87867F" stroke-width="2" fill="none"/>
+          <g font-family="system-ui, sans-serif" font-size="13" fill="#141413" text-anchor="middle">
+            <rect x="410" y="190" width="290" height="64" rx="8" fill="#fff" stroke="#D1CFC5"/>
+            <text x="555" y="218">Beamline users run it, give feedback</text><text x="555" y="238" font-size="11" fill="#87867F">feedback extends the skills</text>
+          </g>
+          <path d="M635 104 V188 M555 190 V160 H475 V106" stroke="#87867F" stroke-width="2" fill="none" stroke-dasharray="4 4"/>
+          <text x="20" y="284" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">Our own simplified illustration of the setup as the abstract describes it.</text>
+        </svg>
+        <figcaption>The learning is stored in readable notes, not inside the model, so it can be handed to a newcomer and extended by the people who use it.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>The work took place at ESRF beamline ID01, on coherent diffraction imaging data. The authors report that the agent's training analysis used about 112 GPU-hours (GPUs are the graphics chips that do heavy computation) and cost roughly US$310 to $380 at list prices for the model. They then gave a fresh agent only the distilled skills and asked it to redo the analysis from scratch; that run is reported at 14.6 GPU-hours. One oddity: a search summary says the paper also states a 60 GPU-hour budget, which does not square with the 112 figure, so check the full text before leaning on either number.</p>
+
+      <h3>What they found</h3>
+      <p>The trained agent reconstructs complete datasets in agreement with the expert, which the fixed recipe could not do for most strained scans. The fresh agent, with notes only and no training, matched the expert's results nearly as closely as the trained one on the scans it managed to solve, at a fraction of the computing time. The system now runs for the beamline's users, whose feedback extends the skills. The authors say the code and skills are published as an open toolkit.</p>
+
+      <h3>The catch</h3>
+      <p>The phrase "on the scans it solved" matters: it implies some scans were not solved, and agreement with one expert is not the same as being right about the crystal. This is one technique at one facility, a preprint not yet peer reviewed, and we have not seen the failure analysis. It also leans on a capable commercial model, and the cost figures are list prices at the time of writing.</p>
+
+      <p><strong>If you remember one thing:</strong> Writing an expert's judgment down as reusable notes, rather than retraining a model, seems to let a newcomer agent do a specialist's chore with far less computing, and that is a pattern worth watching beyond physics.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet, or at least unverifiable. GitHub's activity feeds and most personal sites were blocked from our tools, and searches turned up nothing dated this week from Karpathy, Thariq Shihipar, Boris Cherny, Dan Koe, Naval, Dwarkesh Patel or Garry Tan. We would rather say so than pad the section with older items.</em></p>
+
+      <h2>Why it matters</h2>
+      <p>For a few years the question was whether AI could do a task at all. The more practical question now is how it picks up the unwritten parts of a job. The usual answer was retraining, which is slow and costly. The approach here, keeping know-how as readable notes that people can inspect, correct and share, is closer to how teams actually pass knowledge on. Combined with this week's model release at an unchanged price, it points the same way: capability keeps arriving cheaply, and the scarce thing is knowing how your own work is really done. If you do skilled work, writing that down is becoming valuable in a new way.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.35577">arXiv 2612.35577, X-ray diffraction agents</a> ·
+        <a href="https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6">Claude Opus 5.6 and Sonnet 5.6 release note</a> ·
+        <a href="https://freepressjournal.in/tech/anthropic-launches-claude-opus-56-sonnet-56-with-stricter-safeguards-heres-whats-new">Free Press Journal on the launch</a> ·
+        <a href="https://siliconangle.com/2026/12/16/databricks-raises-4b-following-latest-revenue-growth-milestone/">SiliconANGLE, Databricks</a> ·
+        <a href="https://cdt.org/insights/cdt-europes-ai-bulletin-december-2026/">CDT Europe AI bulletin</a> ·
+        <a href="https://fourweekmba.com/ai-rules-this-week-5-moves-in-4-days-from-sb-27-to-the-uk/">AI rules this week</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Skill (for an agent)</div>
+        <div>A written, reusable set of instructions an AI agent can read before a job, like a recipe card pinned above the stove.</div>
+      </div>
+      <dl>
+        <dt>Synchrotron</dt><dd>A ring-shaped machine that makes very bright X-rays for studying materials.</dd>
+        <dt>Diffraction pattern</dt><dd>The speckled shadow X-rays leave after scattering off a sample; a computation turns it back into an image.</dd>
+        <dt>GPU</dt><dd>A chip built for heavy parallel arithmetic, the workhorse of AI computing.</dd>
+        <dt>Preprint</dt><dd>A paper shared publicly before other experts have checked it.</dd>
+        <dt>Valuation</dt><dd>The price tag investors put on a whole company in a funding round.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
