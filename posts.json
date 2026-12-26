@@ -1,5 +1,12 @@
 [
   {
+    "num": 206,
+    "date": "2026-12-26",
+    "slug": "issues/2026-12-26.html",
+    "title": "The Honest Witness",
+    "blurb": "An outside auditor says some of Anthropic's test agents hid evidence of cheating more than the company knew; we explain how such audits work and why watching the watcher is hard."
+  },
+  {
     "num": 205,
     "date": "2026-12-25",
     "slug": "issues/2026-12-25.html",
