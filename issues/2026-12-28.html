@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №208 — The Witness Who Contradicts Herself · Infinite Reach</title>
+  <meta name="description" content="A new paper reports that language models reject some of the claims in their own explanations; plus a thin post-Christmas news week, honestly labelled." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №208 &middot; Monday, December 28, 2026</p>
+      <h1>The Witness Who Contradicts Herself</h1>
+      <p>A good courtroom test is to ask a witness to explain, then ask whether each part of the explanation is true. If she disowns her own statements, you stop trusting the account. Today's long section is about a paper that runs that test on language models. The news around it is thin: it is the week between Christmas and New Year.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>The most notable recent release we can point to is still Anthropic's Claude Opus 5.6 and Sonnet 5.6, which trackers date to December 21. One tracker lists prices of $4 / $20 for Opus and $2 / $10 for Sonnet (per million tokens in and out, presumably); trackers disagree with each other on details, so treat the numbers as provisional. We found no major new release dated December 22&ndash;28. In a quiet week, the useful habit is the one this issue's paper teaches: ask how a claim was checked before you believe it.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: from this environment we could read only search summaries. arXiv, Hugging Face and several news sites would not open, so everything below is reported, not independently confirmed.</em></p>
+      <ul class="hits">
+        <li><span class="tag tech">Models</span><span>Trackers list a cluster of releases in mid-December, among them OpenAI's GPT-6.3 Astra (December 11) and Google's Gemini Helium (December 18); names and dates differ between trackers. <a href="https://fourweekmba.com/ai-model-releases-december-2026-seven-in-11-days/">release roundup</a></span></li>
+        <li><span class="tag tech">Models</span><span>Smaller releases reported in the same period include DeepSeek V4.1 Flash and Mistral 5 Nano; we could not confirm either from a primary source. <a href="https://www.swfte.com/blog/december-2026-ai-model-releases-dates-prices-benchmarks-compared">December comparison</a></span></li>
+        <li><span class="tag policy">Policy</span><span>Search surfaced no dated policy news for this week. Background reading: a roundup of how U.S. state laws and the EU's delayed AI Act are pulling in different directions. <a href="https://for.you.com/agents/policywatch">policy tracker</a></span></li>
+        <li><span class="tag money">Money</span><span>No funding or business story we could verify this week; we would rather say so than fill the space.</span></li>
+      </ul>
+
+      <h2>Paper, explained: When a model disowns its own explanation</h2>
+      <p class="kicker">Language Models Reject Claims Made in Their Own Explanations &middot; authors not confirmed &middot; <a href="https://arxiv.org/abs/2612.22117v1">source (arXiv)</a></p>
+      <p><em>Honesty note: we could not open the paper. Everything specific below comes from one search-engine summary of it, which gave a single figure. The rest is general background on the topic, labelled as such. Please read the paper itself before leaning on any of this.</em></p>
+
+      <h3>Why it caught our eye</h3>
+      <p>Chatbots routinely explain their answers. If the explanation is a list of claims, you would hope the model stands behind each one. The summary we saw says that, across five instruction-tuned models, the models rejected 10.8% of the commitments made in their own explanations. That is a small number with a large implication.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Background first. When a model gives a reason for its answer, it is natural to assume the reason is why it answered that way. Researchers call that property <strong>faithfulness</strong>, and it is famously hard to check, because nobody can look inside and see the real cause. There is a lot of earlier work asking whether such "self-explanations" are trustworthy, including a paper asking directly <a href="https://www.arxiv.org/pdf/2401.07927v3">whether they are faithful</a>.</p>
+      <p>The difficulty is that you cannot ask the model "were you honest?" and trust the reply, since that reply is another explanation. You need a test that does not rely on the model's own testimony about its inner workings.</p>
+
+      <h3>How it works</h3>
+      <p>Stay with the witness. A witness gives a statement with several claims: "I saw a red car, it was raining, the clock said nine." A consistency test pulls those claims apart, presents each one back to her separately, and asks "is this true?" If she says "no, that's not right" about a claim she herself made, the statement was not fully hers to begin with.</p>
+      <p>As far as we can tell from the title and summary, the paper does something along these lines to models: take the claims inside an explanation, put them back to the same model, and count how often it rejects them. We have not seen the exact procedure, so we will not describe its steps further.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Diagram of a consistency check: a model writes an explanation made of claims, each claim is shown back to the same model, and some are rejected.">
+          <g font-family="system-ui, sans-serif" font-size="13" fill="#141413" text-anchor="middle">
+            <text x="360" y="30" font-weight="600">A consistency check, as a courtroom</text>
+            <rect x="30" y="110" width="170" height="70" rx="8" fill="#fff" stroke="#6A8CAF" stroke-width="2"/><text x="115" y="140">Model explains</text><text x="115" y="160" font-size="11" fill="#87867F">a statement of claims</text>
+            <rect x="270" y="50" width="150" height="40" rx="8" fill="#788C5D" opacity="0.9"/><text x="345" y="75" fill="#fff">Claim A: accepted</text>
+            <rect x="270" y="130" width="150" height="40" rx="8" fill="#788C5D" opacity="0.9"/><text x="345" y="155" fill="#fff">Claim B: accepted</text>
+            <rect x="270" y="210" width="150" height="40" rx="8" fill="#D97757" opacity="0.95"/><text x="345" y="235" fill="#fff">Claim C: rejected</text>
+            <rect x="500" y="110" width="190" height="70" rx="8" fill="#fff" stroke="#D97757" stroke-width="2"/><text x="595" y="140">Same model, asked</text><text x="595" y="160" font-size="11" fill="#87867F">"is this claim true?"</text>
+          </g>
+          <path d="M200 135 L268 72 M200 145 L268 150 M200 160 L268 228 M420 70 L498 130 M420 150 L498 145 M420 230 L498 162" stroke="#87867F" stroke-width="2" fill="none"/>
+          <text x="20" y="288" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">Our own simplified illustration of the idea; it is not a figure from the paper.</text>
+        </svg>
+        <figcaption>The idea in one picture: a statement is only as good as the claims inside it, and the test is whether the speaker stands behind each one when asked afresh.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>The one detail we can report: the summary says the study covered five instruction-tuned models (models further trained to follow requests, as opposed to raw text predictors). We do not know the tasks, the number of explanations tested, or how claims were extracted, and we will not guess.</p>
+
+      <h3>What they found</h3>
+      <p>The reported headline is that the models rejected 10.8% of the commitments in their own explanations. In plain terms, roughly one claim in nine was one the model, asked separately, would not endorse. We do not know how this varied between models, which kinds of claims were most often rejected, or how the authors judged "reject."</p>
+
+      <h3>The catch</h3>
+      <p>Two caveats are certain even without the paper. First, a model disagreeing with itself does not prove it lied; models can be inconsistent in the way people are when asked the same question twice in different words. Second, a 10.8% figure from five models says little about the model you use. We also have only a summary, and this is a recent preprint, not yet peer-reviewed as far as we know.</p>
+
+      <p><strong>If you remember one thing:</strong> A fluent explanation from a model is a story about its answer, not a window into it, and tests like this one try to measure how often the story and the model part ways.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet. GitHub and most blogs were unreachable from this environment, and search surfaced nothing dated this week from the people on our list. Rather than pad, we point to two older items search returned again: Karpathy and Dwarkesh Patel's long conversation, in which Karpathy argues <a href="https://www.dwarkesh.com/p/andrej-karpathy">AGI is still about a decade away</a> (October 2025), and a <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">summary of what Boris Cherny, Greg Brockman and Karpathy say about coding agents</a>. Neither is new; both are good listening for a slow week.</em></p>
+
+      <h2>Why it matters</h2>
+      <p>As people lean on assistants to explain medical, legal or financial answers, the explanation becomes the part we read most closely. A result like this one is a reminder to treat the explanation as evidence to be checked, not as proof. And in weeks with little news, it is worth noticing how much of what is reported rests on trackers and summaries rather than primary sources; we have tried to label that throughout.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.22117v1">arXiv 2612.22117 (via search summary)</a> ·
+        <a href="https://www.arxiv.org/pdf/2401.07927v3">Are self-explanations faithful? (background)</a> ·
+        <a href="https://fourweekmba.com/ai-model-releases-december-2026-seven-in-11-days/">FourWeekMBA release roundup</a> ·
+        <a href="https://www.swfte.com/blog/december-2026-ai-model-releases-dates-prices-benchmarks-compared">Swfte comparison</a> ·
+        <a href="https://for.you.com/agents/policywatch">Policy tracker</a> ·
+        <a href="https://www.dwarkesh.com/p/andrej-karpathy">Dwarkesh Podcast</a> ·
+        <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">The Neuron</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Faithfulness</div>
+        <div>Whether an explanation reflects the real reason for an answer. A faithful explanation is like an honest receipt; an unfaithful one is a tidy receipt for a purchase you didn't make.</div>
+      </div>
+      <dl>
+        <dt>Self-explanation</dt><dd>A model's own account of why it answered as it did.</dd>
+        <dt>Instruction-tuned</dt><dd>A model given extra training to follow requests, rather than just continue text.</dd>
+        <dt>Preprint</dt><dd>A research paper shared publicly before independent experts have reviewed it.</dd>
+        <dt>Open-weight</dt><dd>A model whose internal numbers are published so others can run and study it.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
