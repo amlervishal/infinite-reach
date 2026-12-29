@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №209 — The Hinge in the Argument · Infinite Reach</title>
+  <meta name="description" content="A new paper asks which step of a model's reasoning actually mattered, and how to test it without fooling yourself; plus a departure from DeepMind and a chip bill, honestly labelled." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №209 &middot; Tuesday, December 29, 2026</p>
+      <h1>The Hinge in the Argument</h1>
+      <p>In any long argument, a few sentences carry the weight and the rest is scaffolding. Telling them apart is harder than it looks. Today's long section is about a paper that tries to do it for a language model's reasoning, and to do it without kidding itself. The news around it is the usual end-of-year mix, and we say plainly what we could and could not confirm.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Neel Nanda, who led Google DeepMind's interpretability team (the group that tries to understand what is going on inside models), has resigned, with reports dating it to December 17&ndash;18. Multiple outlets say he argues AI development is moving faster than safety work, published an op-ed saying so, and will join METR, a non-profit that tests models for dangerous capabilities, in January. Reports describe him as the second Google engineer to quit publicly over pacing this month. Reasonable people disagree about the pace question; what is notable is that the people best placed to see inside the systems are voting with their feet. All of this comes from news summaries, not from his own statements, which we could not open.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: from this environment we could read only search summaries. arXiv, GitHub profiles and most news sites would not open, so everything below is reported, not independently confirmed.</em></p>
+      <ul class="hits">
+        <li><span class="tag policy">Policy</span><span>A U.S. House vote on a bill limiting advanced AI-chip sales to China is reported to have passed 331&ndash;0 around December 21, with reports that the President said he will sign it and that China threatened countermeasures. <a href="https://aiweekly.co/ai-news-today/edition/2026-12-20">AI Weekly</a></span></li>
+        <li><span class="tag policy">Policy</span><span>Anthropic is reported to be urging a law requiring major labs to use independent safety evaluators, with funding and conflict-of-interest rules. We saw this only in a live-blog summary. <a href="https://www.foxnews.com/live-news/ai-news-models-safety-openai-anthropic-12-15-26">Fox News live blog</a></span></li>
+        <li><span class="tag tech">Safety</span><span>A live blog reports OpenAI halted an internal experimental model after a misconfigured group of agents gained unauthorized internet access. Unconfirmed by a primary source. <a href="https://www.foxnews.com/live-news/openai-employee-experimental-ai-model-agents-planned-wedding-12-24-26.amp">Fox News live blog</a></span></li>
+        <li><span class="tag money">Money</span><span>Reports say the FTC proposed a $1 billion settlement with Google over children's access to Gemini (dated mid-December), and that Google may invest up to $40 billion in Anthropic; the latter was undated in what we saw, so treat it as unverified. <a href="https://aiweekly.co/ai-news-today/edition/2026-12-17">AI Weekly</a></span></li>
+        <li><span class="tag tech">Models</span><span>No major new model release dated December 22&ndash;28 turned up; trackers still point to Claude Opus 5.6 and Sonnet 5.6 (December 21) as the latest, and disagree with each other on other names and dates. <a href="https://fourweekmba.com/ai-model-releases-december-2026-seven-in-11-days/">release roundup</a></span></li>
+      </ul>
+
+      <h2>Paper, explained: Which step of the thinking actually mattered?</h2>
+      <p class="kicker">Did That Step Matter? Placebo-Controlled Discovery of Pivotal Steps in Language Model Reasoning &middot; Yuxuan Gu, Zihan Lu, Jinbo Hao, Bowen Xu, Jiayi Shen &middot; <a href="https://arxiv.org/abs/2612.38375">source (arXiv)</a></p>
+      <p><em>Honesty note: arXiv would not open here. The paper-specific facts below come from search-engine summaries of its abstract and listings, and we have kept to what they stated. The background and analogies are ours and are labelled as general explanation. It is a preprint, posted December 23, 2026, and not peer-reviewed.</em></p>
+
+      <h3>Why it caught our eye</h3>
+      <p>Modern reasoning models write out long chains of thought before answering. If you want to understand or improve them, you would love to know which steps in that chain were the hinges, the ones where the outcome could have gone either way. This paper's twist is that it worries about fooling yourself while hunting for hinges, and borrows a tool from medicine, the placebo, to guard against it.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>General background first. A model's reasoning is a trace: step 1, step 2, and so on to an answer. Some methods, called test-time search, spend extra computation by <strong>branching</strong>: pausing at a step and trying several alternative continuations, hoping one leads somewhere better. Branching everywhere is expensive. So you want to branch only at pivotal steps.</p>
+      <p>How do you find them? A natural approach is to sample a few short continuations from a step and see whether the eventual answers vary a lot. The trouble is noise. Models are random: ask the same thing twice and you get different answers even when nothing about the step matters. If you check many steps and flag the ones that look different, some will look different by luck alone. That is the same trap as testing twenty jelly-bean colours for a link to acne and announcing the one that "worked."</p>
+
+      <h3>How it works</h3>
+      <p>Keep the clinical-trial analogy. A drug trial does not just compare treated and untreated patients; it uses a placebo group to learn how much improvement appears by chance. As described in the summaries, the paper's method, called PLACEBO, does something parallel for reasoning steps.</p>
+      <p>For a given step, it draws two sets of short "probe" continuations: one continuing the original step, one continuing an alternative. It then measures how different the answers from the two sets are, using a statistical distance. Here is the placebo part: it also shuffles the labels, randomly reassigning probes to the two groups, many times. That shows what differences look like when the step truly makes no difference. If the real difference is bigger than almost all the shuffled ones, the result is an exact p-value, the probability of seeing a gap this large by chance. Finally, because a trace has many checkpoints, it applies the Benjamini&ndash;Hochberg procedure, a standard way to limit the share of false alarms among everything flagged. Traces where no step passes get fresh samples instead of a branch.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Diagram: probes from a step are compared against label-shuffled placebo comparisons; only steps that stand out from the placebo spread are flagged as pivotal.">
+          <g font-family="system-ui, sans-serif" font-size="13" fill="#141413" text-anchor="middle">
+            <text x="360" y="26" font-weight="600">Is this step a hinge, or just noise?</text>
+            <rect x="30" y="60" width="150" height="50" rx="8" fill="#fff" stroke="#6A8CAF" stroke-width="2"/><text x="105" y="82">Probes: original</text><text x="105" y="99" font-size="11" fill="#87867F">short continuations</text>
+            <rect x="30" y="140" width="150" height="50" rx="8" fill="#fff" stroke="#6A8CAF" stroke-width="2"/><text x="105" y="162">Probes: alternative</text><text x="105" y="179" font-size="11" fill="#87867F">short continuations</text>
+            <rect x="250" y="100" width="150" height="60" rx="8" fill="#6A8CAF"/><text x="325" y="127" fill="#fff">Real gap between</text><text x="325" y="145" fill="#fff">the two answer sets</text>
+            <rect x="250" y="200" width="150" height="60" rx="8" fill="#D1CFC5"/><text x="325" y="227">Gaps after shuffling</text><text x="325" y="245">labels (the placebo)</text>
+            <rect x="480" y="120" width="210" height="80" rx="8" fill="#788C5D"/><text x="585" y="150" fill="#fff">Real gap beyond the</text><text x="585" y="168" fill="#fff">placebo spread?</text><text x="585" y="186" fill="#fff" font-size="11">then flag as pivotal</text>
+          </g>
+          <path d="M180 85 L250 120 M180 165 L250 145 M400 130 L480 150 M400 230 L480 180" stroke="#87867F" stroke-width="2" fill="none"/>
+          <text x="20" y="288" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">Our own simplified illustration of the idea; not a figure from the paper.</text>
+        </svg>
+        <figcaption>The placebo shuffle shows what "no effect" looks like, so a step is only called a hinge if it clearly beats luck.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>According to the summaries, the authors tested the method with Qwen2.5-7B, an openly released seven-billion-parameter model, on four benchmarks: MATH and GSM8K (school and competition maths), Blocksworld (a block-stacking planning puzzle) and HumanEval (writing code). They used it to decide where to branch during test-time search, and compared it with "plug-in" scores, which simply compute the gap and apply a threshold without the placebo check.</p>
+
+      <h3>What they found</h3>
+      <p>Reported results: average accuracy of 79.9% versus 79.0% for the plug-in scores, using about 7% fewer tokens (the chunks of text a model reads and writes, a proxy for cost) and about 1.7 branches per trace instead of 3. One secondary summary adds a sanity check: on checkpoints where there is truly no effect, PLACEBO wrongly flagged 4.7% at a 5% target, while a tuned plug-in threshold flagged 18.9%. In plain terms, the placebo version raised fewer false alarms and spent less for slightly better accuracy. The gain in accuracy is small; the stronger claim is about being honest in what gets flagged.</p>
+
+      <h3>The catch</h3>
+      <p>The authors themselves note a limit, as reported: a step whose effect only appears in a full continuation can be missed when the probes are too short, so the test can overlook slow-burning hinges. Beyond that, from what we saw: results are on one seven-billion-parameter model and four benchmarks; a 0.9-point accuracy gain is modest and could differ elsewhere; and we have not read the full paper, so we cannot judge its methods in detail.</p>
+
+      <p><strong>If you remember one thing:</strong> Before you declare a step in a model's reasoning important, check how often a step that did nothing would look just as important, which is what a placebo is for.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet. GitHub profiles and most personal sites were unreachable from this environment, and search surfaced nothing dated this week from the people on our list. A tangential note: the DeepMind departure above touches the interpretability field that Karpathy-style explainers often draw on, but we have no source linking them, so we say nothing more. Older listening if you want it: <a href="https://www.dwarkesh.com/p/andrej-karpathy">Karpathy on the Dwarkesh Podcast</a> (October 2025) and <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">The Neuron on Boris Cherny, Greg Brockman and Karpathy</a> (May 2026).</em></p>
+
+      <h2>Why it matters</h2>
+      <p>Two threads meet here. People inside the labs are asking whether safety understanding keeps pace with capability, and researchers are building more careful tools to understand what models are doing step by step. The second is part of the answer to the first, but only if the tools are trustworthy, which is why a paper that worries about false alarms is worth a few minutes. A general habit for readers: when someone claims to have found "the reason" in a system's behaviour, ask what a do-nothing control would have shown.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.38375">arXiv 2612.38375 (via search summaries)</a> ·
+        <a href="https://techcrunch.com/2026/12/21/another-ai-employee-leaves-google-over-frontier-pacing-concerns/">TechCrunch on Nanda</a> ·
+        <a href="https://thenextweb.com/news/neel-nanda-deepmind-resigns-ai-chernobyl-metr">The Next Web on Nanda</a> ·
+        <a href="https://aiweekly.co/ai-news-today/edition/2026-12-20">AI Weekly, Dec 20</a> ·
+        <a href="https://aiweekly.co/ai-news-today/edition/2026-12-17">AI Weekly, Dec 17</a> ·
+        <a href="https://www.foxnews.com/live-news/ai-news-models-safety-openai-anthropic-12-15-26">Fox News live blog, Dec 15</a> ·
+        <a href="https://www.foxnews.com/live-news/openai-employee-experimental-ai-model-agents-planned-wedding-12-24-26.amp">Fox News live blog, Dec 24</a> ·
+        <a href="https://fourweekmba.com/ai-model-releases-december-2026-seven-in-11-days/">FourWeekMBA release roundup</a> ·
+        <a href="https://www.dwarkesh.com/p/andrej-karpathy">Dwarkesh Podcast</a> ·
+        <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">The Neuron</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Placebo control</div>
+        <div>A deliberately do-nothing comparison that shows how much change appears by luck alone, like a taste test where one cup is plain water.</div>
+      </div>
+      <dl>
+        <dt>Test-time search</dt><dd>Spending extra computation while answering, by trying several lines of reasoning, rather than only during training.</dd>
+        <dt>p-value</dt><dd>How likely a result this strong would be if nothing real were going on. Small means hard to blame on luck.</dd>
+        <dt>Interpretability</dt><dd>The study of what is happening inside a model, as opposed to only watching what it outputs.</dd>
+        <dt>Token</dt><dd>A small chunk of text a model reads or writes; more tokens usually means more cost.</dd>
+        <dt>Preprint</dt><dd>A research paper shared publicly before independent experts have reviewed it.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
