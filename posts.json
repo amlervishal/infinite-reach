@@ -1,5 +1,12 @@
 [
   {
+    "num": 210,
+    "date": "2026-12-30",
+    "slug": "issues/2026-12-30.html",
+    "title": "A Staircase Built While Climbing",
+    "blurb": "A paper on training a model small and easy first, adding floors as the lessons get harder; plus proposals for a federal AI agency and a Chinese AI law, honestly labelled."
+  },
+  {
     "num": 209,
     "date": "2026-12-29",
     "slug": "issues/2026-12-29.html",

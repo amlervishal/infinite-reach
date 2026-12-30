@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №210 — A Staircase Built While Climbing · Infinite Reach</title>
+  <meta name="description" content="A paper on teaching a model with a small brain first and adding floors as the lessons get harder; plus proposals for a federal AI agency and a Chinese AI law, honestly labelled." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №210 &middot; Wednesday, December 30, 2026</p>
+      <h1>A Staircase Built While Climbing</h1>
+      <p>A student does not start with the hardest problems, and a good school does not build every classroom before the first pupil arrives. Today's long section is about a paper that applies that instinct to how a language model is built. The news around it is thin and arrives mostly through digests, so we say plainly what we could and could not confirm.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Governments are still trying to decide who should oversee the handful of companies building the most capable systems. Digests of the past week report that Sam Altman proposed a federal agency to oversee the few firms building the most advanced AI, and that China submitted an 81-article AI law creating legal liability for safety failures and special rules for critical systems. These are reports of proposals, not enacted rules, and we could only read summaries, not the proposals or the statutes themselves. What is worth noticing is the shape of the debate: it has moved from &ldquo;should there be rules?&rdquo; to &ldquo;who enforces them, and who pays when something goes wrong?&rdquo;</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: from this environment we could read only search summaries. arXiv, Hugging Face, Fox News and most primary sites would not open, so everything below is reported, not independently confirmed, and dates come from digests that sometimes disagree.</em></p>
+      <ul class="hits">
+        <li><span class="tag tech">Models</span><span>Digests report OpenAI introduced GPT-Ada, an invitation-only preview, on December 21, and Google launched Gemini Helium on December 18. Anthropic's Opus 5.6 and Sonnet 5.6 (December 21) are still described as the latest from that lab. <a href="https://www.everydev.ai/p/news-weekly-ai-dev-news-digest-december-19-december-25-2026">Weekly AI dev digest</a></span></li>
+        <li><span class="tag money">Money</span><span>Nvidia's CEO is reported to say the company intends to compete in frontier language models through open foundation models, while shifting toward renting out hardware. <a href="https://medium.com/@davidakpovi/ai-news-week-of-december-21-27-2026-457dfca693b4">AI News, week of Dec 21&ndash;27</a></span></li>
+        <li><span class="tag money">Money</span><span>SK hynix is reported to be putting $10 billion into an AI and chip fund for 2027, and Oracle disclosed that Safe Superintelligence is among labs using its cloud. Both are from newsletters, not company filings we could read. <a href="https://riorundown.substack.com/p/ai-news-dec-28-2026-ai-regulation">Rio Rundown, Dec 28</a></span></li>
+        <li><span class="tag policy">Policy</span><span>The same digests report China's 81-article draft AI law and Altman's call for a federal oversight agency (see above). <a href="https://riorundown.substack.com/p/ai-news-dec-28-2026-ai-regulation">Rio Rundown, Dec 28</a></span></li>
+        <li><span class="tag tech">Safety</span><span>A live blog reports OpenAI halted an internal experimental model after misconfigured agents gained unauthorized internet access. We have seen no primary source, so treat it as unconfirmed. <a href="https://www.foxnews.com/live-news/ai-news-openai-models-safety-12-21-26.amp">Fox News live blog</a></span></li>
+      </ul>
+
+      <h2>Paper, explained: Grow the brain as the lessons get harder</h2>
+      <p class="kicker">Curriculum-Guided Layer Scaling for Language Model Pretraining &middot; Karanpartap Singh, Neil Band, Ehsan Adeli (Stanford) &middot; <a href="https://arxiv.org/pdf/2506.11389">source (arXiv)</a></p>
+      <p><em>Honesty note: this is not a brand-new paper. It first appeared on arXiv in 2025 and is listed at ICML 2026, a major machine-learning conference, which is why it is in front of readers now. arXiv would not open here, so the specifics below come from search-engine summaries of its versions, and we have kept to what they stated. The background and the staircase analogy are ours.</em></p>
+
+      <h3>Why it caught our eye</h3>
+      <p>Training a large language model is enormously expensive, and most of the bill is paid before anyone asks it a question. This paper asks a modest, practical question: instead of building the full-size model and feeding it everything at once, could you start small, start easy, and grow? Teaching works that way for people, so why not for machines?</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>General background first. A language model is a stack of <strong>layers</strong>, each one a stage of processing; more layers generally means a more capable, and more costly, model. <strong>Pretraining</strong> is the long first phase in which the model reads vast amounts of text and learns to predict what comes next. Normally the whole stack is built at full size and every layer is trained on a random shuffle of easy and hard text from the first day.</p>
+      <p>Two older ideas pull against that. <strong>Curriculum learning</strong> says: show easy material first, then harder. <strong>Model growth</strong> says: train a small model, then enlarge it, reusing what it learned. Each has been studied separately. What was less obvious is whether you can combine them so that the model's size and the text's difficulty rise together, and whether that actually beats the plain approach.</p>
+
+      <h3>How it works</h3>
+      <p>Picture a staircase built while you climb. You begin on a short flight with simple tasks. When you are ready for harder ones, builders add a few more steps on top, and you keep going. You never throw away the stairs you already built.</p>
+      <p>The method, called Curriculum-Guided Layer Scaling (CGLS), does this in plain steps, as the earliest version describes it. One: start training a small model, 8 layers in that version, on a mix of text. Two: copy its learned weights into a bigger model with more layers (10 in the example). Three: freeze the old layers, meaning hold them fixed, and train only the new ones so they learn to fit in. Four: unfreeze everything and keep training, now on harder text. The size of the model and the difficulty of the data climb together, step by step.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Diagram: a staircase in three stages. Stage 1: few layers and easy text. Stage 2: more layers, old ones frozen, new ones trained. Stage 3: all layers trained on harder text.">
+          <g font-family="system-ui, sans-serif" font-size="13" fill="#141413" text-anchor="middle">
+            <text x="360" y="26" font-weight="600">Model size and text difficulty rise together</text>
+            <rect x="40" y="200" width="180" height="40" rx="6" fill="#788C5D"/><text x="130" y="225" fill="#fff">early layers</text>
+            <text x="130" y="265" font-size="11" fill="#87867F">Stage 1: small model, easy text</text>
+            <rect x="270" y="200" width="180" height="40" rx="6" fill="#D1CFC5"/><text x="360" y="225">old layers (frozen)</text>
+            <rect x="270" y="150" width="180" height="40" rx="6" fill="#D97757"/><text x="360" y="175" fill="#fff">new layers (training)</text>
+            <text x="360" y="265" font-size="11" fill="#87867F">Stage 2: add layers, train only the new ones</text>
+            <rect x="500" y="200" width="180" height="40" rx="6" fill="#6A8CAF"/><text x="590" y="225" fill="#fff">all layers train</text>
+            <rect x="500" y="150" width="180" height="40" rx="6" fill="#6A8CAF"/><text x="590" y="175" fill="#fff">all layers train</text>
+            <rect x="500" y="100" width="180" height="40" rx="6" fill="#6A8CAF"/><text x="590" y="125" fill="#fff">all layers train</text>
+            <text x="590" y="265" font-size="11" fill="#87867F">Stage 3: harder text, everything free</text>
+          </g>
+          <path d="M225 220 L265 220 M455 200 L495 200" stroke="#87867F" stroke-width="2" fill="none"/>
+          <text x="20" y="290" font-family="system-ui, sans-serif" font-size="11" fill="#87867F">Our own simplified illustration of the idea; layer counts are schematic, not from the paper.</text>
+        </svg>
+        <figcaption>The model grows in steps while the text it reads gets harder; the older floors are kept and built on.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>According to the summaries, the authors compared this staircase against standard training and other baselines. Early versions used GPT-2-Small scale models; a later version reports tests at two sizes, about 100 million and 1.2 billion parameters (parameters are the adjustable numbers that make up a model). They measured <strong>perplexity</strong>, a score of how surprised the model is by real text, where lower is better, and accuracy on downstream question-answering tasks such as ARC-Easy and PIQA, which are science and everyday-physics quizzes.</p>
+
+      <h3>What they found</h3>
+      <p>The reports are mixed, and that is the interesting part. One version reports lower perplexity at small scale along with about a 1.0% average improvement on downstream question answering, rising to about 3.90% when training was scaled to 20 billion tokens (tokens are small chunks of text). At the 1.2 billion scale, a later version says a baseline that uses randomly ordered data actually had the lowest perplexity on the Pile, a large mixed text collection, while CGLS did best on the downstream tasks. One example given: 41.37% on ARC-Easy against 36.36% for the best baseline at the larger scale.</p>
+
+      <h3>The catch</h3>
+      <p>The numbers differ between versions of the same paper, so we would not quote any single figure as settled. The gains were concentrated in a couple of tests, and the model sizes are small next to today's frontier systems; we cannot tell from this whether the idea saves money at the scale where it matters most. We have also not read the full paper.</p>
+
+      <p><strong>If you remember one thing:</strong> Growing a model in step with harder lessons may help it do better on real tasks, but the evidence so far is at small scale and not uniformly in its favour.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet. GitHub profiles and personal sites were unreachable from this environment, and search surfaced nothing dated this week from the people on our list. Older reading if you want it: <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">The Neuron on Boris Cherny, Greg Brockman and Andrej Karpathy</a> (May 2026), and <a href="https://www.dwarkesh.com/p/andrej-karpathy">Karpathy on the Dwarkesh Podcast</a>.</em></p>
+
+      <h2>Why it matters</h2>
+      <p>Two quiet questions sit under the week's noise. One is political: who watches the few companies that can afford to build frontier systems. The other is economic: whether those systems must keep costing so much to build. Papers like this one chip at the second; proposals like Altman's and China's take on the first. For a non-expert the useful habit is the same in both: ask what has actually been tested, at what size, and by whom.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/pdf/2506.11389">arXiv 2506.11389 (via search summaries)</a> ·
+        <a href="https://proceedings.mlr.press/v306/singh26a.html">PMLR listing</a> ·
+        <a href="https://medium.com/@davidakpovi/ai-news-week-of-december-21-27-2026-457dfca693b4">AI News, week of Dec 21&ndash;27</a> ·
+        <a href="https://riorundown.substack.com/p/ai-news-dec-28-2026-ai-regulation">Rio Rundown, Dec 28</a> ·
+        <a href="https://www.everydev.ai/p/news-weekly-ai-dev-news-digest-december-19-december-25-2026">Weekly AI Dev News Digest</a> ·
+        <a href="https://www.foxnews.com/live-news/ai-news-openai-models-safety-12-21-26.amp">Fox News live blog, Dec 21</a> ·
+        <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">The Neuron</a> ·
+        <a href="https://www.dwarkesh.com/p/andrej-karpathy">Dwarkesh Podcast</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Curriculum learning</div>
+        <div>Teaching in order of difficulty, easy first, the way a school sequences lessons, rather than handing over everything at once.</div>
+      </div>
+      <dl>
+        <dt>Layer</dt><dd>One stage of processing inside a model; stacking many of them is what makes a model &ldquo;deep.&rdquo;</dd>
+        <dt>Pretraining</dt><dd>The long first phase where a model learns from huge amounts of text by predicting what comes next.</dd>
+        <dt>Perplexity</dt><dd>A score of how surprised a model is by real text. Lower means it predicts better.</dd>
+        <dt>Parameters</dt><dd>The adjustable numbers inside a model; more of them usually means more capacity and more cost.</dd>
+        <dt>Frozen layers</dt><dd>Layers held fixed during training so only the new parts learn.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
