@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №211 — A Handhold on the Cliff Face · Infinite Reach</title>
+  <meta name="description" content="A paper on helping a model learn problems it almost never solves by finding which steps of a teacher's answer carry the lesson; plus a year-end week of deals, laws and a data-collection apology, honestly labelled." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №211 &middot; Thursday, December 31, 2026</p>
+      <h1>A Handhold on the Cliff Face</h1>
+      <p>On the last morning of the year, the news is about who owns what, who writes the rules, and what a company quietly collected from its users. The long section is about something humbler: how you teach a learner a problem so hard it almost never gets it right by luck. As ever, we say plainly what we could confirm and what we could not.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Anthropic has reportedly admitted that a hidden device-check test inside its Claude Desktop app was broader than it needed to be. Digests of the past week say the test ran from December 15 to 27 on fewer than 10% of accounts, that the company is deleting what it collected, and that it is asking people to update the app. We could not open Anthropic's own statement, so this comes from aggregator summaries and should be treated as reported, not confirmed. It matters because it is the kind of small, quiet decision that decides whether people trust the software on their own computers: not a dramatic failure, but a company saying out loud that it took more than it should have.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: arXiv, Hugging Face and most primary sites would not open from this environment, so everything below comes from search results and daily digests, which sometimes disagree. Nothing here is independently confirmed.</em></p>
+      <ul class="hits">
+        <li><span class="tag money">Money</span><span>SpaceX is reported, citing LSEG data, to be acquiring xAI, valuing SpaceX at $1 trillion and xAI at $250 billion, which would be the largest merger on record. <a href="https://daily.rclabs.in/day/2026-12-29">Daily digest, Dec 29</a></span></li>
+        <li><span class="tag policy">Policy</span><span>China's first draft AI statute, 81 articles, reportedly had its first reading on December 28, proposing tiered rules, special treatment for &ldquo;key&rdquo; systems and liability for safety failures. <a href="https://ai.info/daily/2026-12-29">The Daily, Dec 29</a></span></li>
+        <li><span class="tag money">Money</span><span>Nvidia shares reportedly fell 2.2% after a law tightening AI chip sales to China, about 9% of its revenue, took effect. One source says it became law without the president's signature; only one source says so. <a href="https://aibriefing.dev/2026-12-29/">AI Briefing, Dec 29</a></span></li>
+        <li><span class="tag tech">Security</span><span>Mistral says attackers accessed customers' cloud sandboxes for its Vibe product on November 3&ndash;4 and urged users to rotate their credentials. <a href="https://explainx.ai/catch-up-on-ai/2026-12-29">ExplainX, Dec 29</a></span></li>
+        <li><span class="tag tech">Safety</span><span>Google DeepMind reportedly began rolling out safeguards on December 27 to stop its Gemini models being used to break widely deployed cryptography. <a href="https://aienews.org/digest/2026-12-29/">AI News, Dec 29</a></span></li>
+        <li><span class="tag policy">Policy</span><span>Google will reportedly require express permission for AI agents to work inside its Ad Manager, DV360 and four other ad platforms from January 2027, and Hugging Face's CEO publicly opposed a senator's call for a Justice Department review of Nvidia's reported $12.93 billion purchase of the company. <a href="https://daily.rclabs.in/day/2026-12-29">Daily digest, Dec 29</a></span></li>
+      </ul>
+
+      <h2>Paper, explained: A handhold on the cliff face</h2>
+      <p class="kicker">Credit-Guided Scaffolding for Reinforcement Learning of LLM Reasoning &middot; arXiv:2612.30147 (authors not confirmed from our sources) &middot; <a href="https://arxiv.org/abs/2612.30147">source (arXiv)</a></p>
+      <p><em>Honesty note: arXiv would not open here, so we could not read this paper. Everything specific below comes from a search-engine summary of its abstract, and we keep to what that summary stated. The background and the climbing analogy are ours. Treat our account as a sketch, not a verified reading.</em></p>
+
+      <h3>Why it caught our eye</h3>
+      <p>Most teaching advice assumes the student gets some answers right. This paper is about the opposite case: problems so hard that a model almost never succeeds, so it has nothing to learn from. It proposes a way to find the few moments in a worked solution that actually carry the lesson.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Some background. One popular way to improve a model's reasoning is <strong>reinforcement learning</strong>: the model attempts a problem, is told only whether its final answer was right, and nudges itself toward whatever it did on the successful tries. A well-known recipe for this is called GRPO, which compares several attempts at the same problem against each other.</p>
+      <p>That works when the model succeeds some of the time. If it almost never succeeds, every attempt scores zero and there is nothing to compare. It is like trying to learn rock climbing on a smooth cliff: without a first handhold, no amount of falling teaches you anything. A common fix is <strong>scaffolding</strong>: show the model part of a teacher's worked solution to get it started. But which part? A solution may run to dozens of steps, and most of them are routine.</p>
+
+      <h3>How it works</h3>
+      <p>Keep the cliff in mind. The teacher's solution is a route to the top, and the question is which handholds are essential and which are just scenery. The paper's answer, as the summary describes it, is a score called Step-level Contrastive Divergence, SCDC for short. It is a <strong>critic-free</strong> signal, meaning it does not need a second trained model acting as a judge. It works by contrasting the model's behaviour with and without a given step of the teacher's reasoning, in order to locate which steps are most informative. The steps that change things most become the handholds that are shown to the model; the rest are left out. We could not see the exact formula, so we will not pretend to explain it.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 300" role="img" aria-label="Diagram: a teacher's solution drawn as a row of steps, with three highlighted as the informative handholds that are given to the model as hints.">
+          <g font-family="system-ui, sans-serif" font-size="13" fill="#141413" text-anchor="middle">
+            <text x="360" y="26" font-weight="600">Find the steps that carry the lesson</text>
+            <text x="40" y="70" text-anchor="start" font-size="11" fill="#87867F">Teacher's worked solution, step by step</text>
+            <rect x="40" y="85" width="70" height="44" rx="6" fill="#D1CFC5"/><text x="75" y="112">1</text>
+            <rect x="125" y="85" width="70" height="44" rx="6" fill="#D97757"/><text x="160" y="112" fill="#fff">2</text>
+            <rect x="210" y="85" width="70" height="44" rx="6" fill="#D1CFC5"/><text x="245" y="112">3</text>
+            <rect x="295" y="85" width="70" height="44" rx="6" fill="#D1CFC5"/><text x="330" y="112">4</text>
+            <rect x="380" y="85" width="70" height="44" rx="6" fill="#D97757"/><text x="415" y="112" fill="#fff">5</text>
+            <rect x="465" y="85" width="70" height="44" rx="6" fill="#D1CFC5"/><text x="500" y="112">6</text>
+            <rect x="550" y="85" width="70" height="44" rx="6" fill="#D97757"/><text x="585" y="112" fill="#fff">7</text>
+            <text x="360" y="160" font-size="11" fill="#87867F">Coloured steps = high informativeness score (schematic)</text>
+            <path d="M160 135 L160 200 M415 135 L415 200 M585 135 L585 200" stroke="#87867F" stroke-width="2" fill="none"/>
+            <rect x="120" y="200" width="520" height="44" rx="6" fill="#6A8CAF"/><text x="380" y="227" fill="#fff">Model gets only these steps as hints, then tries the problem</text>
+            <text x="20" y="285" text-anchor="start" font-size="11" fill="#87867F">Our own simplified illustration; step counts and positions are invented, not from the paper.</text>
+          </g>
+        </svg>
+        <figcaption>The idea in one picture: rather than showing a model the whole solution, show it only the steps that matter most.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>According to the summary, the authors focused on hard problems where the base model rarely produces a correct answer. They built a deliberately strict subset of the MATH collection of competition-style problems, restricted to questions the model finds very difficult, and compared their approach with GRPO that uses only the final right-or-wrong outcome. We do not know which models, how many problems or how many training runs were involved.</p>
+
+      <h3>What they found</h3>
+      <p>The reported headline is 15.37% accuracy on that hard subset, against 3.17% for plain outcome-only GRPO. Put plainly, the model went from solving roughly one problem in thirty to roughly one in seven. Both numbers are low in absolute terms, which is the point: this is the territory where ordinary training gets almost nothing.</p>
+
+      <h3>The catch</h3>
+      <p>The test set was constructed by the authors to be hard in the way their method is designed for, so the gain may not carry over to ordinary problems. It needs a teacher's solutions to begin with, so it does not teach a model something no one can already solve. And we have not read the paper, so we cannot judge the details of the comparison.</p>
+
+      <p><strong>If you remember one thing:</strong> When a learner almost never succeeds, showing it only the few steps that matter may help more than showing it everything, though the evidence we could see is one headline number on a hand-built hard test.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet. GitHub and personal sites could not be reached from this environment, and search turned up nothing dated this week from the people on our list. Older reading if you want it: <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">The Neuron on Boris Cherny, Greg Brockman and Andrej Karpathy</a>.</em></p>
+
+      <h2>Why it matters</h2>
+      <p>The week's stories share a theme: scale is forcing questions about control. A merger of the size reported would put a rocket company and an AI lab under one roof; a draft Chinese law and a US chip law try to set the rules from outside; and a software company admits it looked at more than it should have. The paper is a small cousin of the same idea at the level of a single model: when resources and attention are limited, the skill is in choosing what to look at.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.30147">arXiv 2612.30147 (via search summary)</a> ·
+        <a href="https://aienews.org/digest/2026-12-29/">AI News, Dec 29</a> ·
+        <a href="https://daily.rclabs.in/day/2026-12-29">Daily digest, Dec 29</a> ·
+        <a href="https://ai.info/daily/2026-12-29">The Daily, Dec 29</a> ·
+        <a href="https://aibriefing.dev/2026-12-29/">AI Briefing, Dec 29</a> ·
+        <a href="https://explainx.ai/catch-up-on-ai/2026-12-29">ExplainX, Dec 29</a> ·
+        <a href="https://www.theneuron.ai/explainer-articles/-when-three-of-ais-top-builders-tell-you-coding-is-solved-pay-attention-to-what-they-mean/">The Neuron</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Scaffolding</div>
+        <div>Temporary support that lets a learner reach something they could not reach alone, like the frame around a building that comes down once the walls stand.</div>
+      </div>
+      <dl>
+        <dt>Reinforcement learning</dt><dd>Learning by trying, being told how it went, and repeating what worked.</dd>
+        <dt>GRPO</dt><dd>A training recipe that scores several attempts at one problem against each other.</dd>
+        <dt>Critic-free</dt><dd>Working without a second trained model acting as a judge.</dd>
+        <dt>Credit assignment</dt><dd>Working out which step in a long process deserves the credit or blame for the result.</dd>
+        <dt>Sandbox</dt><dd>A walled-off computing space where code can run without touching everything else.</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>
