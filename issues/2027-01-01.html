@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Issue №212 — What to Carry, and in What Order · Infinite Reach</title>
+  <meta name="description" content="A paper on teaching an agent which past experiences to bring into a task, and in what order; plus a New Year's Day round-up of an apology at Meta, a commission experiment at Stripe and Italy's wobbling bid, honestly labelled." />
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="../index.html">Infinite Reach</a>
+    <p class="tagline">Notes from a fast-moving world.</p>
+  </header>
+
+  <div class="issue-grid">
+    <article class="article">
+      <a class="backlink" href="../index.html">&larr; All issues</a>
+      <p class="kicker">Issue №212 &middot; Friday, January 1, 2027</p>
+      <h1>What to Carry, and in What Order</h1>
+      <p>The first morning of the year is a quiet one, so this issue is short on headlines and long on one small idea: a traveller with a limited bag has to decide what goes in, and even the order of the packing matters. As ever, we say plainly what we could confirm and what we could not.</p>
+
+      <div class="callout">
+        <p class="label">The one thing</p>
+        <p>Stripe, the payments company, is reportedly testing a way for AI shopping agents to earn a referral fee on purchases they bring about, with the fee set by the agent's developer at up to 50% of the price. According to a report from The Information, relayed by other outlets, a refund or a dispute does not reverse the fee during the preview, so a shop could pay a commission on goods that come back. Stripe declined to comment and has not said who is testing it. We could not read the original report, so treat the details as reported, not confirmed. It matters because it answers a question that has hung over software that shops for you: whose side is it on? An assistant paid by the seller has a reason to nudge you, and a fee rule that ignores returns rewards a sale more than a good sale.</p>
+      </div>
+
+      <h2>The rest of the week, quickly</h2>
+      <p><em>A note on sourcing: arXiv, Hugging Face and most newsletter sites would not open from this environment, so what follows comes from search results and news outlets, which sometimes disagree.</em></p>
+      <ul class="hits">
+        <li><span class="tag policy">People</span><span>Meta's chief AI officer, Alexandr Wang, apologised after The New York Times published excerpts from a recording of a private event last summer, saying the language he used was &ldquo;totally dumb and wrong.&rdquo; He also said the clips were taken out of context. Reporting notes Meta's chief executive is due to testify to a congressional panel in February about AI risks. <a href="https://www.bostonglobe.com/2026/12/30/business/meta-ai-chief-apologizes-using-slur/">Boston Globe (AP), Dec 30</a></span></li>
+        <li><span class="tag policy">Policy</span><span>Italy's consortium is reportedly skipping the December 30 deadline to bid for one of the EU's AI &ldquo;gigafactories&rdquo; (very large data centres), citing doubts that demand justifies the cost. The reports rely on unnamed sources and we saw no official withdrawal. <a href="https://www.techtimes.com/articles/333156/20261230/italy-ai-gigafactory-bid-stalls-eu-requires-40000-chips-guarantees-only-some-sales.htm">Tech Times, Dec 30</a></span></li>
+        <li><span class="tag money">Money</span><span>One source says AI agents placed about $20 million of orders through Stripe's Link wallet from Black Friday to Cyber Monday, citing The New York Times; we did not see the original. <a href="https://dealroom.co/news/183785-stripe-tests-50-referral-fees-as-agents-spend-20m-via-link/">Dealroom</a></span></li>
+        <li><span class="tag tech">Tech</span><span>A roundup reports that Z.ai's GLM-5.4 reached the top of the Hugging Face trending list on December 28, with image-and-text models making up six of the top ten. Trending counts popularity, not quality. <a href="https://af.net/realtime/glm-5-4-leads-hugging-face-trending-index-with-868-score/">AF.NET</a></span></li>
+        <li><span class="tag tech">Tech</span><span>A December 26 digest reports a Dutch court halted sales of Meta's AI glasses over privacy risks, and a new release of the vLLM serving software. We saw this only as a search summary. <a href="https://buttondown.com/ai-tldr/archive/aitldr-daily-digest-december-26-2026/">AI/TLDR, Dec 26</a></span></li>
+      </ul>
+
+      <h2>Paper, explained: Choosing and ordering what an agent remembers</h2>
+      <p class="kicker">AdaMem: Adaptive Memory Selection and Ordering for LLM Agents via Reinforcement Learning &middot; authors not confirmed from our sources &middot; <a href="https://arxiv.org/abs/2612.38351">source (arXiv 2612.38351)</a></p>
+      <p><em>Honesty note: arXiv would not open here, so we could not read this paper. Everything specific below comes from a search-engine summary of its abstract (submitted December 23, 2026), and we keep to what that summary said. Several unrelated papers share the name &ldquo;AdaMem&rdquo;; this is the one with this exact title. The background and the suitcase analogy are ours. Treat this as a sketch, not a verified reading.</em></p>
+
+      <h3>Why it caught our eye</h3>
+      <p>Everyone worries about whether an assistant remembers enough. This paper asks two quieter questions: which memories are worth bringing into a task, and does the order you present them in change the result? It suggests that the answer to both is yes, and that a small helper can learn to do the packing.</p>
+
+      <h3>The problem, and why it's hard</h3>
+      <p>Some background. A language model such as the one behind a chatbot does not learn from a conversation the way a person does. Its internal settings, called <strong>weights</strong>, stay fixed once it is built. When it needs to use past experience, someone has to paste relevant examples into its prompt, the block of text it reads before answering. A model whose weights are not being changed is called <strong>frozen</strong>.</p>
+      <p>The prompt has limited room. A busy agent may have thousands of past experiences on file, and only a handful fit. The usual approach is to search the archive for the most similar ones and paste them in. The summary of the paper points out two weaknesses in that. Similar examples often repeat each other, so five near-copies waste the space of one. And the order in which examples appear can change how well the model performs, which is an odd and awkward property: the same facts, shuffled, can give a different answer.</p>
+
+      <h3>How it works</h3>
+      <p>Think of packing a small suitcase for a trip. Your wardrobe is the archive of past experiences, and the suitcase is the prompt. A naive packer grabs the five items that look most like the destination's weather, and ends up with five raincoats. A good packer picks one raincoat, then asks what is still missing, a warm layer, a pair of walking shoes, and arranges the bag so the things needed first sit on top.</p>
+      <p>The paper builds a small packer. As described, it first retrieves a pool of candidate memories. Then a learned component, built on a <strong>Transformer</strong> (the same kind of network behind modern chatbots) and called a <strong>pointer policy</strong>, chooses examples one at a time. &ldquo;Pointer&rdquo; means that at each step it points at one item in the pool and says &ldquo;take that next.&rdquo; Because it picks sequentially, each choice can take account of what is already in the bag, which is how it avoids packing five raincoats. And because it picks in a sequence, the sequence is the presentation order, so selection and ordering are learned together.</p>
+      <p>How does the packer learn? Through <strong>reinforcement learning</strong>: it tries packing, the frozen model attempts the task, and the result of the task is the feedback. Packings that led to success are made more likely. The summary says the training uses a variant of GRPO, a recipe that compares several attempts at the same task against one another. Note what stays unchanged: the big model is never retrained. Only the small packer learns.</p>
+
+      <figure>
+        <svg viewBox="0 0 720 320" role="img" aria-label="Diagram: a large archive of past experiences feeds a small chooser that picks a few, in order, into a prompt for a frozen model; the task result flows back to train the chooser.">
+          <g font-family="system-ui, sans-serif" font-size="13" fill="#141413" text-anchor="middle">
+            <text x="360" y="26" font-weight="600">A small packer learns what to bring, and in what order</text>
+            <rect x="30" y="70" width="150" height="150" rx="8" fill="#fff" stroke="#D1CFC5" stroke-width="2"/>
+            <text x="105" y="94" font-size="11" fill="#87867F">Archive of past experiences</text>
+            <rect x="48" y="108" width="114" height="18" rx="4" fill="#D1CFC5"/>
+            <rect x="48" y="132" width="114" height="18" rx="4" fill="#D97757"/>
+            <rect x="48" y="156" width="114" height="18" rx="4" fill="#D97757"/>
+            <rect x="48" y="180" width="114" height="18" rx="4" fill="#D1CFC5"/>
+            <path d="M184 145 L250 145" stroke="#87867F" stroke-width="2" fill="none"/>
+            <polygon points="250,139 262,145 250,151" fill="#87867F"/>
+            <rect x="262" y="105" width="150" height="80" rx="8" fill="#788C5D"/>
+            <text x="337" y="140" fill="#fff" font-weight="600">Small chooser</text>
+            <text x="337" y="160" fill="#fff" font-size="11">picks one at a time</text>
+            <path d="M416 145 L470 145" stroke="#87867F" stroke-width="2" fill="none"/>
+            <polygon points="470,139 482,145 470,151" fill="#87867F"/>
+            <rect x="482" y="70" width="200" height="150" rx="8" fill="#fff" stroke="#D1CFC5" stroke-width="2"/>
+            <text x="582" y="94" font-size="11" fill="#87867F">Prompt for the frozen model</text>
+            <rect x="500" y="108" width="164" height="22" rx="4" fill="#D97757"/><text x="582" y="124" fill="#fff" font-size="11">1st pick</text>
+            <rect x="500" y="136" width="164" height="22" rx="4" fill="#D97757"/><text x="582" y="152" fill="#fff" font-size="11">2nd pick</text>
+            <rect x="500" y="164" width="164" height="22" rx="4" fill="#6A8CAF"/><text x="582" y="180" fill="#fff" font-size="11">the task itself</text>
+            <path d="M582 226 L582 270 L337 270 L337 190" stroke="#6A8CAF" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+            <polygon points="331,192 337,180 343,192" fill="#6A8CAF"/>
+            <text x="460" y="290" fill="#6A8CAF" font-size="11">task result is the feedback that trains the chooser</text>
+            <text x="20" y="312" text-anchor="start" font-size="11" fill="#87867F">Our own simplified illustration; the counts are invented, not from the paper.</text>
+          </g>
+        </svg>
+        <figcaption>The big model stays frozen. Only the small chooser learns, using whether the task succeeded as its signal.</figcaption>
+      </figure>
+
+      <h3>What they actually did</h3>
+      <p>According to the summary, the authors used a frozen language model, Qwen3-32B-Instruct (the &ldquo;32B&rdquo; means roughly 32 billion weights), as the agent that actually does the work, and compared their chooser with other ways of picking memories across seven benchmarks, which are standard test sets. They also ran <strong>ablations</strong>, experiments that switch one ingredient off to see what it contributed, here turning off selection or ordering. We could not see which seven benchmarks, how many runs, or the size of the archives.</p>
+
+      <h3>What they found</h3>
+      <p>The summary reports that the method leads the compared approaches on all seven benchmarks, and that the ablations show both parts help: choosing examples one after another, and the order in which they are shown. We do not have the margins, so we will not quote any. The ordering result is the more interesting of the two, because it supports the odd claim above, that presentation order is not cosmetic.</p>
+
+      <h3>The catch</h3>
+      <p>Beating other methods on seven benchmarks says little about real, messy deployments where memories are stale, wrong or private. The chooser is trained on outcomes, so it needs tasks with a clear right-or-wrong result. It adds a small extra model to build and maintain. And we have not read the paper, so we cannot judge how fair the comparisons are or how large the gains were.</p>
+
+      <p><strong>If you remember one thing:</strong> For an assistant with a limited bag, what you pack matters, and so does the order, and a small helper can learn both from whether the trip went well.</p>
+
+      <h2>From the people we follow</h2>
+      <p><em>Quiet. GitHub and personal sites could not be reached from this environment, and search turned up nothing clearly dated this week from the people on our list. The results that did appear about Boris Cherny, Andrej Karpathy and Garry Tan were earlier talks or undated summaries, so we leave them out rather than pad.</em></p>
+
+      <h2>Why it matters</h2>
+      <p>Two of today's stories, a shopping agent paid by sellers and an agent whose memory is packed by a learned chooser, are about the same thing: someone decides what reaches the decision-maker. Whoever packs the bag, whether a retrieval system or a fee schedule, shapes the answer without anyone seeing it. That is a reason to care, even if you never read a paper: the quiet plumbing between an assistant and its choices is where much of its behaviour, and its trustworthiness, is decided.</p>
+
+      <div class="sources">
+        <strong>Sources:</strong>
+        <a href="https://arxiv.org/abs/2612.38351">arXiv 2612.38351 (via search summary)</a> ·
+        <a href="https://www.alphaxiv.org/abs/2612.38351">alphaXiv listing</a> ·
+        <a href="https://www.pymnts.com/artificial-intelligence-2/2026/stripe-lets-ai-shopping-agents-take-a-cut-of-sales/">PYMNTS on Stripe</a> ·
+        <a href="https://www.emarketer.com/content/stripe-ai-shopping-agents-referral-fees-agentic-commerce-retailers">eMarketer on Stripe</a> ·
+        <a href="https://dealroom.co/news/183785-stripe-tests-50-referral-fees-as-agents-spend-20m-via-link/">Dealroom</a> ·
+        <a href="https://www.bostonglobe.com/2026/12/30/business/meta-ai-chief-apologizes-using-slur/">Boston Globe (AP)</a> ·
+        <a href="https://www.techtimes.com/articles/333156/20261230/italy-ai-gigafactory-bid-stalls-eu-requires-40000-chips-guarantees-only-some-sales.htm">Tech Times</a> ·
+        <a href="https://af.net/realtime/glm-5-4-leads-hugging-face-trending-index-with-868-score/">AF.NET</a> ·
+        <a href="https://buttondown.com/ai-tldr/archive/aitldr-daily-digest-december-26-2026/">AI/TLDR</a>
+      </div>
+    </article>
+
+    <aside class="glossary">
+      <h3>Decoder</h3>
+      <div class="wod">
+        <div class="lbl">Word of the day</div>
+        <div class="term">Frozen model</div>
+        <div>A model whose internal settings are locked while it works, like a printed book: you can choose which pages to show it, but you cannot rewrite it.</div>
+      </div>
+      <dl>
+        <dt>Prompt</dt><dd>The text a model reads before it answers; everything it is &ldquo;told&rdquo; goes here.</dd>
+        <dt>Weights</dt><dd>The billions of numbers inside a model that hold what it has learned.</dd>
+        <dt>Pointer policy</dt><dd>A chooser that picks items from a list one at a time by pointing at them.</dd>
+        <dt>Ablation</dt><dd>An experiment that removes one ingredient to see what it was contributing.</dd>
+        <dt>Gigafactory</dt><dd>The EU's name for a very large AI data centre, far bigger than its smaller &ldquo;AI factories.&rdquo;</dd>
+      </dl>
+    </aside>
+  </div>
+</body>
+</html>

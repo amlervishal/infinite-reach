@@ -1,5 +1,12 @@
 [
   {
+    "num": 212,
+    "date": "2027-01-01",
+    "slug": "issues/2027-01-01.html",
+    "title": "What to Carry, and in What Order",
+    "blurb": "A paper on teaching an agent which memories to pack into a task and in what order; plus Stripe's commission test, an apology at Meta and Italy's wobbling bid."
+  },
+  {
     "num": 211,
     "date": "2026-12-31",
     "slug": "issues/2026-12-31.html",
